@@ -51,17 +51,17 @@ public final class ConfigFactory {
      * have a {@link File} pointing at it.
      */
     public static Builder of(@NotNull File configFile) {
-        return new Builder(configFile, null);
+        return new Builder(configFile, configFile.getName(), null);
     }
 
     /**
      * Use when the config file is guaranteed to already exist.
      *
      * @param dataFolder the plugin's data folder (or any parent directory)
-     * @param fileName   the config's file name, e.g. {@code "config.yml"}
+     * @param fileName   the config's path in it, e.g. {@code "config.yml"} or {@code "messages/en.yml"}
      */
     public static Builder of(@NotNull File dataFolder, @NotNull String fileName) {
-        return new Builder(new File(dataFolder, fileName), null);
+        return new Builder(new File(dataFolder, fileName), fileName, null);
     }
 
     /**
@@ -71,24 +71,26 @@ public final class ConfigFactory {
      *                   Looked up by the file's own name (see {@link File#getName()}).
      */
     public static Builder of(@NotNull File configFile, @NotNull Function<String, InputStream> resources) {
-        return new Builder(configFile, resources);
+        return new Builder(configFile, configFile.getName(), resources);
     }
 
     /**
      * @param dataFolder the plugin's data folder (or any parent directory)
-     * @param fileName   the config's file name, e.g. {@code "config.yml"}
+     * @param fileName   the config's path in it, e.g. {@code "config.yml"} or {@code "messages/en.yml"}
      * @param resources  supplier of default resource streams (e.g. {@code plugin::getResource}).
      *                   Used to copy defaults when the config file doesn't exist yet.
      *                   Looked up by {@code fileName}.
      */
     public static Builder of(@NotNull File dataFolder, @NotNull String fileName,
                              @NotNull Function<String, InputStream> resources) {
-        return new Builder(new File(dataFolder, fileName), resources);
+        return new Builder(new File(dataFolder, fileName), fileName, resources);
     }
 
     public static final class Builder {
 
         private final File configFile;
+        /** What the file is called in the jar and in errors. */
+        private final String name;
         @Nullable
         private final Function<String, InputStream> resources;
         private final SerializerRegistry registry = new SerializerRegistry();
@@ -100,8 +102,9 @@ public final class ConfigFactory {
         private double version = 0.0;
         private String versionPath = "config-version";
 
-        private Builder(File configFile, @Nullable Function<String, InputStream> resources) {
+        private Builder(File configFile, String name, @Nullable Function<String, InputStream> resources) {
             this.configFile = configFile;
+            this.name = name;
             this.resources = resources;
         }
 
@@ -180,7 +183,7 @@ public final class ConfigFactory {
             final ConfigBackend backend = this.backend;
             if (backend == null) {
                 throw new IllegalStateException(
-                        "Config \"" + this.configFile.getName() + "\" has no backend: call backend(...) before load()"
+                        "Config \"" + this.name + "\" has no backend: call backend(...) before load()"
                 );
             }
 
@@ -209,18 +212,17 @@ public final class ConfigFactory {
         private void copyDefault(File dest) {
             if (this.resources == null) {
                 throw new IllegalStateException(
-                        "Config \"" + dest.getName() + "\" does not exist and no resource supplier was provided."
+                        "Config \"" + this.name + "\" does not exist and no resource supplier was provided."
                 );
             }
-            final String resourceName = dest.getName();
-            try (final InputStream in = this.resources.apply(resourceName)) {
-                if (in == null) throw new IllegalArgumentException("Resource not found in jar: " + resourceName);
+            try (final InputStream in = this.resources.apply(this.name)) {
+                if (in == null) throw new IllegalArgumentException("Resource not found in jar: " + this.name);
                 final File parent = dest.getParentFile();
                 if (parent != null && !parent.exists() && !parent.mkdirs())
                     throw new RuntimeException("Failed to create directory: " + parent);
                 Files.copy(in, dest.toPath());
             } catch (IOException e) {
-                throw new RuntimeException("Failed to copy default config \"" + resourceName + "\"", e);
+                throw new RuntimeException("Failed to copy default config \"" + this.name + "\"", e);
             }
         }
 
@@ -228,18 +230,17 @@ public final class ConfigFactory {
         private void update(File file, ConfigUpdater updater) {
             if (this.resources == null) {
                 throw new IllegalStateException(
-                        "Config \"" + file.getName() + "\" is outdated and no resource supplier was provided."
+                        "Config \"" + this.name + "\" is outdated and no resource supplier was provided."
                 );
             }
-            final String resourceName = file.getName();
-            try (final InputStream in = this.resources.apply(resourceName)) {
-                if (in == null) throw new IllegalArgumentException("Resource not found in jar: " + resourceName);
+            try (final InputStream in = this.resources.apply(this.name)) {
+                if (in == null) throw new IllegalArgumentException("Resource not found in jar: " + this.name);
                 final File parent = file.getParentFile();
                 final int n = Objects.requireNonNull(parent.listFiles()).length;
                 Files.copy(file.toPath(), new File(parent, "backup_" + n + "_" + file.getName()).toPath());
                 updater.update(file, in);
             } catch (IOException e) {
-                throw new RuntimeException("Failed to update config \"" + resourceName + "\"", e);
+                throw new RuntimeException("Failed to update config \"" + this.name + "\"", e);
             }
         }
 
@@ -249,7 +250,7 @@ public final class ConfigFactory {
             final File dest = new File(parent, "backup_" + n + "_" + file.getName());
             if (!file.renameTo(dest)) {
                 throw new RuntimeException(
-                        "Config \"" + file.getName() + "\" is outdated but could not be renamed. Check file permissions."
+                        "Config \"" + this.name + "\" is outdated but could not be renamed. Check file permissions."
                 );
             }
         }
