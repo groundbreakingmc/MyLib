@@ -167,6 +167,7 @@ final class ConfigTest {
         final Config limits = config.findSection("spam").findSection("limits");
         final Config question = config.findSectionList("questions").get(1);
 
+        assertEquals("questions[1].text", question.fullPath("text"));
         assertEquals("games.yml, 'spam': is wrong", config.error("spam", "is wrong").getMessage());
         assertEquals("games.yml, 'spam.limits.count': is wrong", limits.error("count", "is wrong").getMessage());
         assertEquals("games.yml, 'questions[1].text': is wrong", question.error("text", "is wrong").getMessage());

@@ -80,6 +80,16 @@ public class Config {
     }
 
     /**
+     * Returns where a value is in the whole file, for messages about it.
+     *
+     * @param path the path inside this config, or an empty string for the config itself
+     * @return the path from the top of the file, such as {@code questions[1].text}
+     */
+    public String fullPath(String path) {
+        return this.location.at(path).path();
+    }
+
+    /**
      * Creates an error about a value. Its message has the file and the full path, which starts at
      * the top of the file even if this is a section.
      *
@@ -88,14 +98,14 @@ public class Config {
      * @return the exception to throw
      */
     public ConfigException error(String path, String problem) {
-        final String fullPath = this.location.at(path).path();
+        final String fullPath = this.fullPath(path);
         return fullPath.isEmpty()
                 ? new ConfigException(this.fileName(), problem)
                 : new ConfigException(this.fileName(), fullPath, problem);
     }
 
     ConfigMissingPathException missing(String path) {
-        return new ConfigMissingPathException(this.fileName(), this.location.at(path).path());
+        return new ConfigMissingPathException(this.fileName(), this.fullPath(path));
     }
 
     // ── String ───────────────────────────────────────────────────────────────
