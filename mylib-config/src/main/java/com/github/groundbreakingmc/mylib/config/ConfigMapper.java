@@ -2,7 +2,6 @@ package com.github.groundbreakingmc.mylib.config;
 
 import com.github.groundbreakingmc.mylib.config.annotation.ConfigField;
 import com.github.groundbreakingmc.mylib.config.annotation.ConfigSection;
-import com.github.groundbreakingmc.mylib.config.exception.ConfigMissingPathException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
 
@@ -112,7 +111,7 @@ final class ConfigMapper {
         final Object raw = config.source.raw(path);
 
         if (raw == null) {
-            return absent(type, ann, path);
+            return absent(config, type, ann, path);
         }
 
         final Object coerced = coerce(type, raw, path);
@@ -127,15 +126,15 @@ final class ConfigMapper {
         }
 
         final Object value = serializer.deserialize(raw, path);
-        return value != null ? value : absent(type, ann, path);
+        return value != null ? value : absent(config, type, ann, path);
     }
 
     /**
      * Called when the raw value is absent or a serializer returned {@code null}.
      * Applies the required/def/zero-value fallback chain.
      */
-    private static Object absent(Class<?> type, ConfigField ann, String path) {
-        if (ann.required()) throw new ConfigMissingPathException(path);
+    private static Object absent(Config config, Class<?> type, ConfigField ann, String path) {
+        if (ann.required()) throw config.missing(path);
         if (!ann.def().isEmpty()) return parseDefault(type, ann.def(), path);
         return zeroValue(type);
     }
@@ -150,12 +149,12 @@ final class ConfigMapper {
         // LongList, ...) always wins — these are built whole, not decomposed element-by-element.
         final ConfigSerializer<?> wholeContainer = config.registry.get(declaredType);
         if (wholeContainer != null) {
-            return resolveViaWholeContainerSerializer(wholeContainer, config.source.list(path), ann, path);
+            return resolveViaWholeContainerSerializer(config, wholeContainer, config.source.list(path), ann, path);
         }
 
         final List<?> raw = config.source.list(path);
         if (raw == null) {
-            if (ann.required()) throw new ConfigMissingPathException(path);
+            if (ann.required()) throw config.missing(path);
             return null;
         }
 
@@ -178,10 +177,10 @@ final class ConfigMapper {
         return result;
     }
 
-    private static Object resolveViaWholeContainerSerializer(ConfigSerializer<?> serializer, Object raw,
+    private static Object resolveViaWholeContainerSerializer(Config config, ConfigSerializer<?> serializer, Object raw,
                                                                ConfigField ann, String path) {
         if (raw == null) {
-            if (ann.required()) throw new ConfigMissingPathException(path);
+            if (ann.required()) throw config.missing(path);
             return null;
         }
         @SuppressWarnings("unchecked")
@@ -197,12 +196,12 @@ final class ConfigMapper {
         // Same whole-container precedence as List/Set — see resolveListLike.
         final ConfigSerializer<?> wholeContainer = config.registry.get(declaredType);
         if (wholeContainer != null) {
-            return resolveViaWholeContainerSerializer(wholeContainer, config.source.map(path), ann, path);
+            return resolveViaWholeContainerSerializer(config, wholeContainer, config.source.map(path), ann, path);
         }
 
         final Map<?, ?> raw = config.source.map(path);
         if (raw == null) {
-            if (ann.required()) throw new ConfigMissingPathException(path);
+            if (ann.required()) throw config.missing(path);
             return null;
         }
 
@@ -284,12 +283,12 @@ final class ConfigMapper {
         final ConfigSource sectionSource = config.source.section(path);
 
         if (sectionSource == null) {
-            if (ann.required()) throw new ConfigMissingPathException(path);
+            if (ann.required()) throw config.missing(path);
             return null;
         }
 
         // config.wrap() preserves the concrete subtype (e.g. BukkitConfig → BukkitConfig)
-        return map(config.wrap(sectionSource), (Class<Object>) type);
+        return map(config.wrap(sectionSource, config.location.at(path)), (Class<Object>) type);
     }
 
     // ── Constructor ───────────────────────────────────────────────────────────

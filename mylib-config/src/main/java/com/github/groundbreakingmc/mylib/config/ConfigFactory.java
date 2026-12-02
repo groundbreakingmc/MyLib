@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.Objects;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -17,7 +16,7 @@ import java.util.function.Function;
  * Entry point for building configs.
  *
  * <p>Assembles a {@link ConfigSource} (backend) into a {@link Config} (wrapper).
- * Use {@link Builder#load()} for a plain wrapper, or {@link Builder#load(BiFunction)} for
+ * Use {@link Builder#load()} for a plain wrapper, or {@link Builder#load(ConfigWrapper)} for
  * a platform wrapper such as {@code BukkitConfig} from mylib-bukkit, with Bukkit-typed helpers
  * and auto-registered serializers.
  *
@@ -169,12 +168,12 @@ public final class ConfigFactory {
          * <p>For example, {@code load(BukkitConfig::new)} from mylib-bukkit returns a config
          * with Bukkit-typed helpers and auto-registered Bukkit serializers.
          *
-         * @param wrapper creates the wrapper from the loaded source and the registry
+         * @param wrapper creates the wrapper
          * @param <C>     the wrapper type
          * @return the loaded config
          */
-        public <C extends Config> C load(@NotNull BiFunction<ConfigSource, SerializerRegistry, C> wrapper) {
-            return wrapper.apply(this.loadSource(), this.registry);
+        public <C extends Config> C load(@NotNull ConfigWrapper<C> wrapper) {
+            return wrapper.wrap(this.loadSource(), this.registry, new ConfigLocation(this.name, ""));
         }
 
         // ── internals ──────────────────────────────────────────────────────────

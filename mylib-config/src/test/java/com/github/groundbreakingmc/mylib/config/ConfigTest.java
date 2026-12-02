@@ -1,8 +1,10 @@
 package com.github.groundbreakingmc.mylib.config;
 
+import com.github.groundbreakingmc.mylib.config.exception.ConfigException;
 import com.github.groundbreakingmc.mylib.config.exception.ConfigMissingPathException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerTypeMismatchException;
+import com.github.groundbreakingmc.mylib.config.source.MapSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -146,6 +148,35 @@ final class ConfigTest {
     void sectionOr_missingPath_returnsDefault() {
         final Config def = new Config(new MapConfigSource(Map.of()), new SerializerRegistry());
         assertSame(def, config.sectionOr("missing", def));
+    }
+
+    // ── Errors ────────────────────────────────────────────────────────────────
+
+    private static Config file(Map<String, ?> data) {
+        return new Config(new MapSource(data), new SerializerRegistry(), new ConfigLocation("games.yml", ""));
+    }
+
+    @Test
+    void errors_nameTheFileAndTheFullPath() {
+        final Config config = file(Map.of(
+                "spam", Map.of("limits", Map.of("count", 3)),
+                "questions", List.of(Map.of("text", "a"), Map.of("text", "b"))
+        ));
+        final Config limits = config.findSection("spam").findSection("limits");
+        final Config question = config.findSectionList("questions").get(1);
+
+        assertEquals("games.yml, 'spam': is wrong", config.error("spam", "is wrong").getMessage());
+        assertEquals("games.yml, 'spam.limits.count': is wrong", limits.error("count", "is wrong").getMessage());
+        assertEquals("games.yml, 'questions[1].text': is wrong", question.error("text", "is wrong").getMessage());
+        assertEquals("games.yml, 'questions[1]': is wrong", question.error("", "is wrong").getMessage());
+        assertEquals("games.yml: is wrong", config.error("", "is wrong").getMessage());
+    }
+
+    @Test
+    void missingPath_namesTheFileAndTheFullPath() {
+        final Config section = file(Map.of("spam", Map.of("count", 3))).findSection("spam");
+        final ConfigException failure = assertThrows(ConfigException.class, () -> section.findStr("text"));
+        assertEquals("games.yml, 'spam.text': is missing", failure.getMessage());
     }
 
     // ── Custom typed ──────────────────────────────────────────────────────────

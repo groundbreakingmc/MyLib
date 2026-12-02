@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.config.bukkit;
 
 import com.github.groundbreakingmc.mylib.config.Config;
+import com.github.groundbreakingmc.mylib.config.ConfigLocation;
 import com.github.groundbreakingmc.mylib.config.ConfigSerializer;
 import com.github.groundbreakingmc.mylib.config.SerializerRegistry;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
@@ -32,8 +33,15 @@ import java.util.List;
  */
 public final class BukkitConfig extends Config {
 
-    public BukkitConfig(ConfigSource source, SerializerRegistry registry) {
-        super(source, registry);
+    /**
+     * Creates a config.
+     *
+     * @param source   where the values are read from
+     * @param registry the serializers of custom types
+     * @param location the file and the section the values are in, for errors
+     */
+    public BukkitConfig(ConfigSource source, SerializerRegistry registry, ConfigLocation location) {
+        super(source, registry, location);
         this.registerBuiltins();
     }
 
@@ -50,8 +58,8 @@ public final class BukkitConfig extends Config {
     // ── Sub-sections stay BukkitConfig ────────────────────────────────────────
 
     @Override
-    protected Config wrap(ConfigSource source) {
-        return new BukkitConfig(source, this.registry);
+    protected Config wrap(ConfigSource source, ConfigLocation location) {
+        return new BukkitConfig(source, this.registry, location);
     }
 
     // ── Location ──────────────────────────────────────────────────────────────

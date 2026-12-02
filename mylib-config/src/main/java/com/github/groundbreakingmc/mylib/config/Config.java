@@ -2,6 +2,7 @@ package com.github.groundbreakingmc.mylib.config;
 
 import com.github.groundbreakingmc.mylib.config.annotation.ConfigField;
 import com.github.groundbreakingmc.mylib.config.annotation.ConfigSection;
+import com.github.groundbreakingmc.mylib.config.exception.ConfigException;
 import com.github.groundbreakingmc.mylib.config.exception.ConfigMissingPathException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
@@ -37,17 +38,66 @@ public class Config {
 
     protected final ConfigSource source;
     protected final SerializerRegistry registry;
+    protected final ConfigLocation location;
 
+    /**
+     * Creates a config that is not from a file. Errors call it {@code config}.
+     *
+     * @param source   where the values are read from
+     * @param registry the serializers of custom types
+     */
     public Config(ConfigSource source, SerializerRegistry registry) {
+        this(source, registry, new ConfigLocation("config", ""));
+    }
+
+    /**
+     * Creates a config.
+     *
+     * @param source   where the values are read from
+     * @param registry the serializers of custom types
+     * @param location the file and the section the values are in, for errors
+     */
+    public Config(ConfigSource source, SerializerRegistry registry, ConfigLocation location) {
         this.source = source;
         this.registry = registry;
+        this.location = location;
+    }
+
+    // ── Errors ───────────────────────────────────────────────────────────────
+
+    /**
+     * Returns the file the values are in, for errors.
+     *
+     * @return the name, such as {@code messages/en.yml}
+     */
+    public String fileName() {
+        return this.location.fileName();
+    }
+
+    /**
+     * Creates an error about a value. Its message has the file and the full path, which starts at
+     * the top of the file even if this is a section.
+     *
+     * @param path    the path inside this config, or an empty string for the config itself
+     * @param problem what is wrong with the value, such as {@code must be above 0}
+     * @return the exception to throw
+     */
+    public ConfigException error(String path, String problem) {
+        final String fullPath = this.location.at(path).path();
+        return fullPath.isEmpty()
+                ? new ConfigException(this.fileName(), problem)
+                : new ConfigException(this.fileName(), fullPath, problem);
+    }
+
+    ConfigMissingPathException missing(String path) {
+        return new ConfigMissingPathException(this.fileName(), this.location.at(path).path());
     }
 
     // ── String ───────────────────────────────────────────────────────────────
 
     public String findStr(String path) {
         final String value = this.source.str(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -60,7 +110,7 @@ public class Config {
 
     public boolean findBool(String path) {
         final Boolean value = this.source.bool(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -73,7 +123,7 @@ public class Config {
 
     public int findInt(String path) {
         final Integer value = this.source.integer(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -86,7 +136,7 @@ public class Config {
 
     public long findLong(String path) {
         final Long value = this.source.lng(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -99,7 +149,7 @@ public class Config {
 
     public double findDouble(String path) {
         final Double value = this.source.decimal(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -112,7 +162,7 @@ public class Config {
 
     public List<?> findList(String path) {
         final List<?> value = this.source.list(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -201,7 +251,7 @@ public class Config {
 
     public Map<?, ?> findMap(String path) {
         final Map<?, ?> value = this.source.map(path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
@@ -214,32 +264,32 @@ public class Config {
 
     public Config findSection(String path) {
         final ConfigSource section = this.source.section(path);
-        if (section == null) throw new ConfigMissingPathException(path);
-        return this.wrap(section);
+        if (section == null) throw this.missing(path);
+        return this.wrap(section, this.location.at(path));
     }
 
     public Config sectionOr(String path, Config def) {
         final ConfigSource section = this.source.section(path);
-        return section != null ? this.wrap(section) : def;
+        return section != null ? this.wrap(section, this.location.at(path)) : def;
     }
 
     // ── Section list ──────────────────────────────────────────────────────────
 
     public List<Config> findSectionList(String path) {
-        return toSectionList(this.findList(path));
+        return this.toSectionList(path, this.findList(path));
     }
 
     public List<Config> sectionListOr(String path, List<Config> def) {
         final List<?> raw = this.source.list(path);
-        return raw != null ? toSectionList(raw) : def;
+        return raw != null ? this.toSectionList(path, raw) : def;
     }
 
-    private List<Config> toSectionList(List<?> raw) {
+    private List<Config> toSectionList(String path, List<?> raw) {
         final List<Config> result = new ArrayList<>(raw.size());
-        for (final Object e : raw) {
-            if (e instanceof Map<?, ?> map) {
-                @SuppressWarnings("unchecked") final Config section = this.wrap(new MapSource((Map<String, ?>) map));
-                result.add(section);
+        for (int i = 0; i < raw.size(); i++) {
+            if (raw.get(i) instanceof Map<?, ?> map) {
+                @SuppressWarnings("unchecked") final ConfigSource section = new MapSource((Map<String, ?>) map);
+                result.add(this.wrap(section, this.location.at(path + '[' + i + ']')));
             }
         }
         return result;
@@ -248,9 +298,13 @@ public class Config {
     /**
      * Creates a child wrapper of the same type over the given source.
      * Override in subclasses to preserve the subtype across section traversal.
+     *
+     * @param source   the section's values
+     * @param location where the section is
+     * @return the wrapper
      */
-    protected Config wrap(ConfigSource source) {
-        return new Config(source, this.registry);
+    protected Config wrap(ConfigSource source, ConfigLocation location) {
+        return new Config(source, this.registry, location);
     }
 
     // ── Keys ─────────────────────────────────────────────────────────────────
@@ -282,7 +336,7 @@ public class Config {
      */
     public <T> T find(Class<T> type, String path) {
         final T value = this.get(type, path);
-        if (value == null) throw new ConfigMissingPathException(path);
+        if (value == null) throw this.missing(path);
         return value;
     }
 
