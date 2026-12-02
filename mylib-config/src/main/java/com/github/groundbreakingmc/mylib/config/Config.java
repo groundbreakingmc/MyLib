@@ -15,8 +15,10 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,6 +31,9 @@ import java.util.Set;
  *   <li>{@code findX(path)} — returns the value, throws {@link ConfigMissingPathException} if absent.</li>
  *   <li>{@code xOr(path, def)} — returns the value, or {@code def} if absent.</li>
  * </ul>
+ *
+ * <p>An {@code xOr} method takes a value of another type for a missing one. The checked reads, such
+ * as {@link #intAtLeast} and {@link #durationOr}, throw a {@link ConfigException} for it.
  *
  * <p>Custom types are resolved through a {@link SerializerRegistry}.
  * Subclasses (e.g. {@code BukkitConfig} from mylib-bukkit) override {@link #wrap} to ensure sub-sections
@@ -156,6 +161,97 @@ public class Config {
     public double doubleOr(String path, double def) {
         final Double value = this.source.decimal(path);
         return value != null ? value : def;
+    }
+
+    // ── Checked values ───────────────────────────────────────────────────────
+
+    /**
+     * Reads a whole number that must not be too small.
+     *
+     * @param path where the number is
+     * @param def  the number if the path is missing
+     * @param min  the smallest allowed number
+     * @return the number
+     * @throws ConfigException if the value is not a whole number or is below {@code min}
+     */
+    public int intAtLeast(String path, int def, int min) {
+        return (int) this.wholeNumber(path, def, min, Integer.MAX_VALUE, "must be a whole number, at least " + min);
+    }
+
+    /**
+     * Reads a whole number that must be within bounds.
+     *
+     * @param path where the number is
+     * @param def  the number if the path is missing
+     * @param min  the smallest allowed number
+     * @param max  the largest allowed number
+     * @return the number
+     * @throws ConfigException if the value is not a whole number or is out of the bounds
+     */
+    public int intBetween(String path, int def, int min, int max) {
+        return (int) this.wholeNumber(path, def, min, max, "must be a whole number from " + min + " to " + max);
+    }
+
+    private double wholeNumber(String path, int def, int min, int max, String problem) {
+        if (this.source.raw(path) == null) return def;
+        final Double value = this.source.decimal(path);
+        if (value == null || value != Math.rint(value) || value < min || value > max) throw this.error(path, problem);
+        return value;
+    }
+
+    /**
+     * Reads a number that must not be too small.
+     *
+     * @param path where the number is
+     * @param def  the number if the path is missing
+     * @param min  the smallest allowed number
+     * @return the number
+     * @throws ConfigException if the value is not a finite number or is below {@code min}
+     */
+    public double doubleAtLeast(String path, double def, double min) {
+        if (this.source.raw(path) == null) return def;
+        final Double value = this.source.decimal(path);
+        if (value == null || !Double.isFinite(value) || value < min) {
+            throw this.error(path, "must be a number, at least " + min);
+        }
+        return value;
+    }
+
+    /**
+     * Reads a duration such as {@code 30s} or {@code 1h30m}, see {@link Durations#parse}.
+     *
+     * @param path where the duration is
+     * @param def  the duration if the path is missing
+     * @return the duration
+     * @throws ConfigException if the value is not a duration with units
+     */
+    public Duration durationOr(String path, Duration def) {
+        final Object raw = this.source.raw(path);
+        if (raw == null) return def;
+        final Duration value = Durations.parse(raw.toString());
+        if (value == null) {
+            throw this.error(path, "must be a time with units, such as 500ms, 30s, 5m, 1h30m or 7d, got '" + raw + "'");
+        }
+        return value;
+    }
+
+    /**
+     * Reads one of several words. Upper and lower case are the same.
+     *
+     * @param path    where the word is
+     * @param def     the word if the path is missing
+     * @param choices the allowed words in lower case
+     * @return the word in lower case
+     * @throws ConfigException if the value is not one of the words
+     */
+    public String choiceOr(String path, String def, List<String> choices) {
+        final Object raw = this.source.raw(path);
+        if (raw == null) return def;
+        final String value = raw.toString().strip().toLowerCase(Locale.ROOT);
+        if (!choices.contains(value)) {
+            throw this.error(path, "must be one of " + String.join(", ", choices) + ", got '" + raw + "'");
+        }
+        return value;
     }
 
     // ── List ─────────────────────────────────────────────────────────────────

@@ -7,7 +7,9 @@ import com.github.groundbreakingmc.mylib.config.exception.SerializerTypeMismatch
 import com.github.groundbreakingmc.mylib.config.source.MapSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -177,6 +179,47 @@ final class ConfigTest {
         final Config section = file(Map.of("spam", Map.of("count", 3))).findSection("spam");
         final ConfigException failure = assertThrows(ConfigException.class, () -> section.findStr("text"));
         assertEquals("games.yml, 'spam.text': is missing", failure.getMessage());
+    }
+
+    // ── Checked values ────────────────────────────────────────────────────────
+
+    private static void assertProblem(String message, Executable read) {
+        assertEquals(message, assertThrows(ConfigException.class, read).getMessage());
+    }
+
+    @Test
+    void checkedNumbers() {
+        final Config config = file(Map.of("whole", 5, "zero", 0, "half", 1.5, "text", "abc", "nan", Double.NaN));
+        assertEquals(5, config.intAtLeast("whole", 1, 1));
+        assertEquals(7, config.intAtLeast("missing", 7, 1));
+        assertEquals(5, config.intBetween("whole", 1, 0, 5));
+        assertEquals(1.5, config.doubleAtLeast("half", 0, 0));
+        assertProblem("games.yml, 'zero': must be a whole number, at least 1", () -> config.intAtLeast("zero", 1, 1));
+        assertProblem("games.yml, 'half': must be a whole number, at least 1", () -> config.intAtLeast("half", 1, 1));
+        assertProblem("games.yml, 'text': must be a whole number, at least 1", () -> config.intAtLeast("text", 1, 1));
+        assertProblem("games.yml, 'whole': must be a whole number from 0 to 4", () -> config.intBetween("whole", 1, 0, 4));
+        assertProblem("games.yml, 'half': must be a number, at least 2.0", () -> config.doubleAtLeast("half", 2, 2));
+        assertThrows(ConfigException.class, () -> config.doubleAtLeast("nan", 0, 0));
+    }
+
+    @Test
+    void durationOr() {
+        final Config config = file(Map.of("time", "1h30m", "zero", 0, "number", 5, "list", List.of("5s")));
+        assertEquals(Duration.ofMinutes(90), config.durationOr("time", Duration.ZERO));
+        assertEquals(Duration.ZERO, config.durationOr("zero", Duration.ofSeconds(5)));
+        assertEquals(Duration.ofSeconds(5), config.durationOr("missing", Duration.ofSeconds(5)));
+        assertThrows(ConfigException.class, () -> config.durationOr("number", Duration.ZERO));
+        assertThrows(ConfigException.class, () -> config.durationOr("list", Duration.ZERO));
+    }
+
+    @Test
+    void choiceOr() {
+        final Config config = file(Map.of("to", "Everyone", "wrong", "nobody"));
+        final List<String> choices = List.of("sender", "everyone");
+        assertEquals("everyone", config.choiceOr("to", "sender", choices));
+        assertEquals("sender", config.choiceOr("missing", "sender", choices));
+        assertProblem("games.yml, 'wrong': must be one of sender, everyone, got 'nobody'",
+                () -> config.choiceOr("wrong", "sender", choices));
     }
 
     // ── Custom typed ──────────────────────────────────────────────────────────
