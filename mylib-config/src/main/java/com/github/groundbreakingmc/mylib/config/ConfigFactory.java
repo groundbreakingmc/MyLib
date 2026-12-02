@@ -1,5 +1,6 @@
 package com.github.groundbreakingmc.mylib.config;
 
+import com.github.groundbreakingmc.mylib.config.exception.ConfigException;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -157,6 +158,9 @@ public final class ConfigFactory {
 
         /**
          * Loads and wraps as a plain {@link Config}.
+         *
+         * @return the loaded config
+         * @throws ConfigException if the file cannot be read or parsed; it is left as it is
          */
         public Config load() {
             return this.load(Config::new);
@@ -171,6 +175,7 @@ public final class ConfigFactory {
          * @param wrapper creates the wrapper
          * @param <C>     the wrapper type
          * @return the loaded config
+         * @throws ConfigException if the file cannot be read or parsed; it is left as it is
          */
         public <C extends Config> C load(@NotNull ConfigWrapper<C> wrapper) {
             return wrapper.wrap(this.loadSource(), this.registry, new ConfigLocation(this.name, ""));
@@ -190,7 +195,7 @@ public final class ConfigFactory {
                 this.copyDefault(this.configFile);
             }
 
-            ConfigSource source = backend.load(this.configFile);
+            ConfigSource source = this.read(backend);
 
             if (this.version != 0.0) {
                 final Double actual = source.decimal(this.versionPath);
@@ -201,11 +206,19 @@ public final class ConfigFactory {
                         this.backup(this.configFile);
                         this.copyDefault(this.configFile);
                     }
-                    source = backend.load(this.configFile);
+                    source = this.read(backend);
                 }
             }
 
             return source;
+        }
+
+        private ConfigSource read(ConfigBackend backend) {
+            try {
+                return backend.load(this.configFile);
+            } catch (IOException e) {
+                throw new ConfigException(this.name, "cannot be loaded: " + e.getMessage(), e);
+            }
         }
 
         private void copyDefault(File dest) {

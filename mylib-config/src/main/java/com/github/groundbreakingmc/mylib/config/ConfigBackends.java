@@ -3,12 +3,13 @@ package com.github.groundbreakingmc.mylib.config;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
 import com.github.groundbreakingmc.mylib.config.source.ConfigurateSource;
 import com.github.groundbreakingmc.mylib.config.source.LightbendSource;
+import com.typesafe.config.ConfigException;
 import com.typesafe.config.ConfigFactory;
-import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * Built-in {@link ConfigBackend} implementations.
@@ -42,30 +43,26 @@ public final class ConfigBackends {
 
     private static final class ConfigurateYaml {
 
-        static ConfigSource load(File file) {
-            try {
-                return new ConfigurateSource(YamlConfigurationLoader.builder().file(file).build().load());
-            } catch (ConfigurateException e) {
-                throw new RuntimeException("Failed to load " + file.getName(), e);
-            }
+        static ConfigSource load(File file) throws IOException {
+            return new ConfigurateSource(YamlConfigurationLoader.builder().file(file).build().load());
         }
     }
 
     private static final class ConfigurateHocon {
 
-        static ConfigSource load(File file) {
-            try {
-                return new ConfigurateSource(HoconConfigurationLoader.builder().file(file).build().load());
-            } catch (ConfigurateException e) {
-                throw new RuntimeException("Failed to load " + file.getName(), e);
-            }
+        static ConfigSource load(File file) throws IOException {
+            return new ConfigurateSource(HoconConfigurationLoader.builder().file(file).build().load());
         }
     }
 
     private static final class LightbendHocon {
 
-        static ConfigSource load(File file) {
-            return new LightbendSource(ConfigFactory.parseFile(file).resolve());
+        static ConfigSource load(File file) throws IOException {
+            try {
+                return new LightbendSource(ConfigFactory.parseFile(file).resolve());
+            } catch (ConfigException e) {
+                throw new IOException(e.getMessage(), e);
+            }
         }
     }
 }

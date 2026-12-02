@@ -2,11 +2,17 @@ package com.github.groundbreakingmc.mylib.config.source.bukkit;
 
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,14 +36,31 @@ public final class BukkitYamlSource implements ConfigSource {
      * Loads the file with Bukkit's built-in YAML, which needs no extra libraries.
      * Fits {@code ConfigFactory.Builder#backend} as {@code BukkitYamlSource::load}.
      *
-     * <p>Like {@link YamlConfiguration#loadConfiguration(File)}, a missing file loads as empty,
-     * and a broken one is logged and loads as empty too.
-     *
      * @param file the YAML file
      * @return the source over the loaded file
+     * @throws IOException if the file is missing, cannot be read or is not valid YAML
      */
-    public static BukkitYamlSource load(File file) {
-        return new BukkitYamlSource(YamlConfiguration.loadConfiguration(file));
+    public static BukkitYamlSource load(File file) throws IOException {
+        try (final Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+            return load(reader);
+        }
+    }
+
+    /**
+     * Loads YAML from a reader, such as one over a file in the jar.
+     *
+     * @param reader the YAML, closed by the caller
+     * @return the source over the loaded YAML
+     * @throws IOException if the reader fails or the text is not valid YAML
+     */
+    public static BukkitYamlSource load(Reader reader) throws IOException {
+        final YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(reader);
+        } catch (InvalidConfigurationException e) {
+            throw new IOException("Not valid YAML: " + e.getMessage(), e);
+        }
+        return new BukkitYamlSource(yaml);
     }
 
     @Override

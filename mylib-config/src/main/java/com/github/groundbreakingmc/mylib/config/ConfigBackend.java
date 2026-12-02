@@ -3,6 +3,7 @@ package com.github.groundbreakingmc.mylib.config;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * Loads a {@link ConfigSource} from a file.
@@ -14,5 +15,12 @@ import java.io.File;
 @FunctionalInterface
 public interface ConfigBackend {
 
-    ConfigSource load(File file);
+    /**
+     * Loads a file.
+     *
+     * @param file the file, which exists
+     * @return the loaded values
+     * @throws IOException if the file cannot be read or parsed; the message says what is wrong
+     */
+    ConfigSource load(File file) throws IOException;
 }

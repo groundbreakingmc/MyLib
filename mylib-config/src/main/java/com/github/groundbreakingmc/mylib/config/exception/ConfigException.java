@@ -28,4 +28,15 @@ public class ConfigException extends RuntimeException {
     public ConfigException(@NotNull String fileName, @NotNull String problem) {
         super(fileName + ": " + problem);
     }
+
+    /**
+     * Creates the exception for a whole file that failed to load.
+     *
+     * @param fileName the file, such as {@code messages/en.yml}
+     * @param problem  what is wrong with the file
+     * @param cause    the failure
+     */
+    public ConfigException(@NotNull String fileName, @NotNull String problem, @NotNull Throwable cause) {
+        super(fileName + ": " + problem, cause);
+    }
 }
