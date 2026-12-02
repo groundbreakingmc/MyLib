@@ -74,9 +74,14 @@ public final class TitleAction<C extends ActionContext> implements Action<C> {
     public @NotNull String rawValue() {
         return this.colorizer.toRaw(this.title) + ";"
                 + this.colorizer.toRaw(this.subtitle) + ";"
-                + this.times.fadeIn() + ";"
-                + this.times.stay() + ";"
-                + this.times.fadeOut() + ";";
+                + ticks(this.times.fadeIn()) + ";"
+                + ticks(this.times.stay()) + ";"
+                + ticks(this.times.fadeOut());
+    }
+
+    /** The times are written in ticks, as the constructor reads them. */
+    private static long ticks(Duration duration) {
+        return duration.toMillis() / Ticks.SINGLE_TICK_DURATION_MS;
     }
 
     private Component getReplaced(@NotNull Player player, Component toReplace) {
@@ -84,7 +89,7 @@ public final class TitleAction<C extends ActionContext> implements Action<C> {
 
         if (this.vaultChat != null) {
             final Component prefix = this.colorizer.colorize(this.vaultChat.getPlayerPrefix(player));
-            final Component suffix = this.colorizer.colorize(this.vaultChat.getPlayerPrefix(player));
+            final Component suffix = this.colorizer.colorize(this.vaultChat.getPlayerSuffix(player));
             result = result.replaceText((builder) -> builder
                     .match("\\{prefix}")
                     .replacement(prefix)

@@ -5,15 +5,16 @@ import com.github.groundbreakingmc.mylib.actions.context.ActionContext;
 import com.github.groundbreakingmc.mylib.actions.factories.ActionCreator;
 import com.github.groundbreakingmc.mylib.actions.impl.*;
 import com.github.groundbreakingmc.mylib.colorizer.ComponentColorizer;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Central service for managing and creating actions from string representations.
@@ -51,7 +52,8 @@ import java.util.Set;
 @SuppressWarnings("unused")
 public class ActionService<C extends ActionContext> {
 
-    private final Set<ActionCreator<C>> actions = new ObjectOpenHashSet<>();
+    /** The creators by their prefixes in lower case, so that a prefix has one creator. */
+    private final Map<String, ActionCreator<C>> actions = new LinkedHashMap<>();
 
     /**
      * Registers a new action creator in the service.
@@ -77,23 +79,21 @@ public class ActionService<C extends ActionContext> {
      * occurred and override was false
      */
     public boolean register(@NotNull ActionCreator<C> actionCreator, boolean override) {
-        if (!override) {
-            for (final ActionCreator<C> target : this.actions) {
-                if (target.prefix().equalsIgnoreCase(actionCreator.prefix())) {
-                    return false;
-                }
-            }
+        final String key = actionCreator.prefix().toLowerCase(Locale.ROOT);
+        if (override) {
+            this.actions.put(key, actionCreator);
+            return true;
         }
 
-        this.actions.add(actionCreator);
-        return true;
+        return this.actions.putIfAbsent(key, actionCreator) == null;
     }
 
     /**
      * Parses an action string and creates the corresponding Action instance.
      * <p>
-     * This method searches through all registered action creators and finds the first
-     * one whose prefix matches the beginning of the action string (case-insensitive).
+     * This method searches through all registered action creators and finds the one
+     * whose prefix matches the beginning of the action string (case-insensitive). If
+     * several prefixes match, as {@code title} and {@code titleall} do, the longest wins.
      * The matching creator is then used to create the Action object.
      * <p>
      * Example:
@@ -108,13 +108,15 @@ public class ActionService<C extends ActionContext> {
      */
     @Nullable
     public Action<C> fromString(@NotNull String action) {
-        for (final ActionCreator<C> target : this.actions) {
-            if (StringUtil.startsWithIgnoreCase(action, target.prefix())) {
-                return target.create(action);
+        ActionCreator<C> creator = null;
+        for (final ActionCreator<C> target : this.actions.values()) {
+            if (StringUtil.startsWithIgnoreCase(action, target.prefix())
+                    && (creator == null || target.prefix().length() > creator.prefix().length())) {
+                creator = target;
             }
         }
 
-        return null;
+        return creator == null ? null : creator.create(action);
     }
 
     /**
@@ -140,9 +142,6 @@ public class ActionService<C extends ActionContext> {
      * Retrieves a registered {@link ActionCreator} by its prefix.
      * <p>
      * The lookup is performed using case-insensitive comparison.
-     * If multiple creators theoretically shared the same prefix
-     * (which should not happen unless overriding is misused),
-     * the first matching creator is returned.
      * <p>
      * Example:
      * <pre>
@@ -157,13 +156,7 @@ public class ActionService<C extends ActionContext> {
      */
     @Nullable
     public ActionCreator<C> byPrefix(@NotNull String prefix) {
-        for (final ActionCreator<C> target : this.actions) {
-            if (target.prefix().equalsIgnoreCase(prefix)) {
-                return target;
-            }
-        }
-
-        return null;
+        return this.actions.get(prefix.toLowerCase(Locale.ROOT));
     }
 
     /**

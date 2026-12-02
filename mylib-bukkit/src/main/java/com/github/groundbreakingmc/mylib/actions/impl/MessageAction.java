@@ -35,20 +35,17 @@ public final class MessageAction<C extends ActionContext> implements Action<C> {
     @Override
     public void execute(@NotNull C context) {
         final Player player = context.getPlayer();
-        if (player == null) {
-            return;
-        }
-
         final Player placeholderPlayer = context.getPlaceholderPlayer() != null
                 ? context.getPlaceholderPlayer()
                 : player;
 
-        final Component message = this.getReplaced(placeholderPlayer);
+        // A broadcast has receivers even when the context has no player.
+        final Component message = placeholderPlayer != null ? this.getReplaced(placeholderPlayer) : this.message;
         if (this.broadcast) {
             for (final Player target : Bukkit.getOnlinePlayers()) {
                 target.sendMessage(message);
             }
-        } else {
+        } else if (player != null) {
             player.sendMessage(message);
         }
     }
@@ -68,7 +65,7 @@ public final class MessageAction<C extends ActionContext> implements Action<C> {
 
         if (this.vaultChat != null) {
             final Component prefix = this.colorizer.colorize(this.vaultChat.getPlayerPrefix(player));
-            final Component suffix = this.colorizer.colorize(this.vaultChat.getPlayerPrefix(player));
+            final Component suffix = this.colorizer.colorize(this.vaultChat.getPlayerSuffix(player));
             result = result.replaceText((builder) -> builder
                     .match("\\{prefix}")
                     .replacement(prefix)
