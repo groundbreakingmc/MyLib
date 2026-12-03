@@ -3,6 +3,7 @@ package com.github.groundbreakingmc.mylib.utils.luckperms;
 import com.github.groundbreakingmc.mylib.utils.bukkit.BukkitProviderUtils;
 import lombok.experimental.UtilityClass;
 import net.luckperms.api.LuckPerms;
+import net.luckperms.api.model.data.TemporaryNodeMergeStrategy;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.NodeBuilder;
 import net.luckperms.api.node.NodeType;
@@ -13,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -99,25 +99,17 @@ public final class LuckPermsUtils {
                                                              @NotNull String groupName,
                                                              @Nullable Duration duration) {
         return editUser(playerUUID, user -> {
-            Duration newDuration = duration;
-            if (duration != null) {
-                InheritanceNode currentNode = null;
-                for (final InheritanceNode node : user.getNodes(NodeType.INHERITANCE)) {
-                    if (node.getGroupName().equalsIgnoreCase(groupName)) {
-                        final Instant expiry = node.getExpiry();
-                        if (expiry == null) return; // already permanent
-                        if (currentNode == null || expiry.isAfter(currentNode.getExpiry())) {
-                            currentNode = node;
-                        }
-                    }
-                }
-
-                if (currentNode != null) {
-                    newDuration = Duration.ofSeconds(currentNode.getExpiry().plus(duration).getEpochSecond());
-                }
+            if (duration == null) {
+                applyNode(user, InheritanceNode.builder(groupName), null);
+                return;
             }
 
-            applyNode(user, InheritanceNode.builder(groupName), newDuration);
+            for (final InheritanceNode node : user.getNodes(NodeType.INHERITANCE)) {
+                if (node.getGroupName().equalsIgnoreCase(groupName) && !node.hasExpiry()) return;
+            }
+
+            final InheritanceNode node = InheritanceNode.builder(groupName).expiry(duration).build();
+            user.data().add(node, TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
         });
     }
 
