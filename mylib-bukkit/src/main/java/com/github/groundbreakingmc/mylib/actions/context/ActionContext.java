@@ -10,11 +10,15 @@ import org.jetbrains.annotations.Nullable;
 public interface ActionContext {
 
     /**
+     * Returns the player the action is for.
+     *
      * @return the player related to the context, or null if not present
      */
     @Nullable Player getPlayer();
 
     /**
+     * Returns the player whose placeholders fill the values.
+     *
      * @return the player used to parse values, or null if not present
      */
     @Nullable Player getPlaceholderPlayer();

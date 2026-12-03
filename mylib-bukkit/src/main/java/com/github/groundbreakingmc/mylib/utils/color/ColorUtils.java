@@ -32,8 +32,7 @@ public class ColorUtils {
      * @param b blue component (0-255)
      * @return hex string like "FF00AA"
      */
-    @NotNull
-    public static String rgbToHexString(int r, int g, int b) {
+    public static @NotNull String rgbToHexString(int r, int g, int b) {
         return new String(new char[]{
                 HEX[r >> 4], HEX[r & 0xF],
                 HEX[g >> 4], HEX[g & 0xF],
@@ -49,8 +48,7 @@ public class ColorUtils {
      * @param colors additional colors to mix
      * @return new mixed Color
      */
-    @NotNull
-    public Color mix(@NotNull Color first, @NotNull Color second, @NotNull Color... colors) {
+    public @NotNull Color mix(@NotNull Color first, @NotNull Color second, @NotNull Color... colors) {
         final Color[] all = new Color[colors.length + 2];
         all[0] = first;
         all[1] = second;

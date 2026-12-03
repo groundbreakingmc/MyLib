@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.vault.collections;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Optional;
@@ -33,7 +34,7 @@ public interface FloatGroupMap extends GroupMap<Float> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return the mapped primitive value, or the default
      */
-    float getFloat(Player player);
+    float getFloat(@NotNull Player player);
 
     /**
      * Returns the {@code float} value mapped to the player's primary group,
@@ -43,7 +44,7 @@ public interface FloatGroupMap extends GroupMap<Float> {
      * @param fallback the fallback primitive value
      * @return the mapped primitive value, or {@code fallback}
      */
-    float getFloatOr(Player player, float fallback);
+    float getFloatOr(@NotNull Player player, float fallback);
 
     /**
      * Returns the {@code float} value mapped to the player's primary group
@@ -55,7 +56,7 @@ public interface FloatGroupMap extends GroupMap<Float> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return an {@code Optional} containing the mapped value, or empty
      */
-    Optional<Float> findFloat(Player player);
+    @NotNull Optional<Float> findFloat(@NotNull Player player);
 
     /**
      * Returns the {@code float} value mapped to the player's primary group,
@@ -65,7 +66,7 @@ public interface FloatGroupMap extends GroupMap<Float> {
      * @return the mapped primitive value
      * @throws NullPointerException if no mapping exists for the player's group
      */
-    float requireFloat(Player player);
+    float requireFloat(@NotNull Player player);
 
     // --- Factory ---
 
@@ -76,7 +77,7 @@ public interface FloatGroupMap extends GroupMap<Float> {
      * @param defaultValue the fallback value when no group mapping is found
      * @return a new immutable {@code FloatGroupMap}
      */
-    static FloatGroupMap of(Map<String, Float> groupValues, float defaultValue) {
+    static @NotNull FloatGroupMap of(@NotNull Map<String, Float> groupValues, float defaultValue) {
         return new FloatGroupMapImpl(groupValues, defaultValue);
     }
 }

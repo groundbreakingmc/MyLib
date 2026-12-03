@@ -4,21 +4,28 @@ import com.github.groundbreakingmc.mylib.database.kv.KeyValueEncoder;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.*;
 
+/**
+ * Stores a block as its world UUID and block coordinates.
+ *
+ * <p>Decoding returns {@code null} if the world is not loaded.
+ */
 public final class BlockEncoder implements KeyValueEncoder<Block> {
 
     @Override
-    public byte[] encode(Block block) {
-        byte[] result = new byte[8 + 4 + 4 + 4];
+    public byte @NotNull [] encode(@NotNull Block block) {
+        final byte[] result = new byte[8 + 4 + 4 + 4];
 
         int offset = 0;
 
         // world UUID (2 long)
-        UUID worldId = block.getWorld().getUID();
+        final UUID worldId = block.getWorld().getUID();
         putLong(result, offset, worldId.getMostSignificantBits());
         offset += 8;
         putLong(result, offset, worldId.getLeastSignificantBits());
@@ -35,14 +42,14 @@ public final class BlockEncoder implements KeyValueEncoder<Block> {
     }
 
     @Override
-    public Block decode(byte[] data) {
+    public @Nullable Block decode(byte @NotNull [] data) {
 
         int offset = 0;
 
-        long msb = bytesToLong(data, offset);
+        final long msb = bytesToLong(data, offset);
         offset += 8;
 
-        long lsb = bytesToLong(data, offset);
+        final long lsb = bytesToLong(data, offset);
         offset += 8;
 
         final World world = Bukkit.getWorld(new UUID(msb, lsb));

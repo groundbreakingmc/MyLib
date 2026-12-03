@@ -26,8 +26,8 @@ import java.util.regex.Pattern;
  * After hex conversion, this colorizer also translates standard alternate color
  * codes (e.g., {@code &a}) to Minecraft format (e.g., {@code §a}).
  * <p>
- * <b>Performance:</b> Uses optimized buffer management with manual string building
- * instead of regex {@code appendReplacement()} for better performance.
+ * <b>Performance:</b> Appends the text between matches and the converted codes
+ * straight into one pre-sized {@link StringBuilder}.
  *
  * @author groundbreakingmc
  * @see ColorCodesTranslator#translateAlternateColorCodes(String)
@@ -57,7 +57,7 @@ public final class HexStringColorizer implements StringColorizer {
      * @return the colorized message, or the original if null/empty
      */
     @Override
-    public String colorize(@Nullable String message) {
+    public @Nullable String colorize(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -99,12 +99,12 @@ public final class HexStringColorizer implements StringColorizer {
      * @return the message with &amp; and &amp;# color codes, or the original if null/empty
      */
     @Override
-    public String toRaw(@Nullable String colorized) {
+    public @Nullable String toRaw(@Nullable String colorized) {
         return FastHexStringDecolorizer.decolorize(colorized);
     }
 
     @Override
-    public String stripColors(@Nullable String message) {
+    public @Nullable String stripColors(@Nullable String message) {
         return ColorStrings.hexStrip(message);
     }
 

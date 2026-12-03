@@ -22,7 +22,7 @@ record Handler(
      *
      * @param event the event to dispatch
      */
-    void invoke(final Event event) {
+    void invoke(Event event) {
         this.executor.execute(this.listener, event);
     }
 }

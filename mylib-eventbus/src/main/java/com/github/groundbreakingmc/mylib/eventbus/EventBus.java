@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.eventbus;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +38,7 @@ import java.util.Map;
  *
  * <h2>Lambda registration</h2>
  * <pre>{@code
- * ListenerRegistration reg = bus.on(MyEvent.class, event -> { ... });
+ * ListenerRegistration reg = bus.on(MyEvent.class, (listener, event) -> { ... });
  * // later:
  * reg.cancel();
  * }</pre>
@@ -61,7 +63,7 @@ public final class EventBus {
      * @throws RuntimeException         if an {@link EventExecutor} cannot be created
      *                                  for a method
      */
-    public void register(final Object listener) {
+    public void register(@NotNull Object listener) {
         for (final Method method : listener.getClass().getDeclaredMethods()) {
             final Subscribe sub = method.getAnnotation(Subscribe.class);
             if (sub == null) continue;
@@ -94,7 +96,7 @@ public final class EventBus {
 
                 this.addHandler(eventType, handler);
 
-            } catch (Throwable t) {
+            } catch (final Throwable t) {
                 throw new RuntimeException(
                         "Failed to create handler for method " + method, t
                 );
@@ -113,11 +115,11 @@ public final class EventBus {
      * @param <T>             the event type
      */
     public <T extends Event> void register(
-            final Class<T> eventType,
-            final EventExecutor executor,
-            final Object listener,
-            final int priority,
-            final boolean ignoreCancelled
+            @NotNull Class<T> eventType,
+            @NotNull EventExecutor executor,
+            @NotNull Object listener,
+            int priority,
+            boolean ignoreCancelled
     ) {
         this.addHandler(eventType, new Handler(listener, executor, eventType, priority, ignoreCancelled));
     }
@@ -131,7 +133,7 @@ public final class EventBus {
      *
      * @param listener the listener whose handlers should be removed
      */
-    public void unregister(final Object listener) {
+    public void unregister(@NotNull Object listener) {
         if (this.bakedFlag) {
             for (final Map.Entry<Class<?>, Handler[]> entry : this.baked.entrySet()) {
                 final Handler[] old = entry.getValue();
@@ -168,9 +170,9 @@ public final class EventBus {
      * @param <T>       the event type
      * @return a {@link ListenerRegistration} that can be used to remove this handler
      */
-    public <T extends Event> ListenerRegistration on(
-            final Class<T> eventType,
-            final EventExecutor executor
+    public <T extends Event> @NotNull ListenerRegistration on(
+            @NotNull Class<T> eventType,
+            @NotNull EventExecutor executor
     ) {
         return this.on(eventType, executor, Priorities.NORMAL, true);
     }
@@ -185,9 +187,9 @@ public final class EventBus {
      * @param <T>       the event type
      * @return a {@link ListenerRegistration} that can be used to remove this handler
      */
-    public <T extends Event> ListenerRegistration on(
-            Class<T> eventType,
-            EventExecutor executor,
+    public <T extends Event> @NotNull ListenerRegistration on(
+            @NotNull Class<T> eventType,
+            @NotNull EventExecutor executor,
             int priority
     ) {
         return this.on(eventType, executor, priority, true);
@@ -204,9 +206,9 @@ public final class EventBus {
      * @param <T>             the event type
      * @return a {@link ListenerRegistration} that can be used to remove this handler
      */
-    public <T extends Event> ListenerRegistration on(
-            Class<T> eventType,
-            EventExecutor executor,
+    public <T extends Event> @NotNull ListenerRegistration on(
+            @NotNull Class<T> eventType,
+            @NotNull EventExecutor executor,
             int priority,
             boolean ignoreCancelled
     ) {
@@ -218,7 +220,7 @@ public final class EventBus {
     /**
      * Sorts and compiles all pending handlers into arrays for fast dispatch.
      *
-     * <p>Must be called before {@link #post(Event)} for optimal performance.
+     * <p>Must be called before {@link #post(Event)}: events posted before baking reach no handlers.
      * Calling this method more than once has no effect.</p>
      */
     public void bake() {
@@ -243,7 +245,7 @@ public final class EventBus {
      *
      * @param event the event to dispatch
      */
-    public void post(Event event) {
+    public void post(@NotNull Event event) {
         final Handler[] handlers = this.baked.get(event.getClass());
         if (handlers == null) return;
 

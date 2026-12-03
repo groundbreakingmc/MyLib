@@ -52,7 +52,7 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @return the colorized message, or the original if null/empty
      */
     @Override
-    public String colorize(@Nullable String message) {
+    public @Nullable String colorize(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -136,12 +136,12 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @return the message with &amp; color codes, or the original if null/empty
      */
     @Override
-    public String toRaw(@Nullable String colorized) {
+    public @Nullable String toRaw(@Nullable String colorized) {
         return FastHexStringDecolorizer.decolorize(colorized);
     }
 
     @Override
-    public String stripColors(@Nullable String message) {
+    public @Nullable String stripColors(@Nullable String message) {
         return ColorStrings.advancedStrip(message);
     }
 
@@ -161,7 +161,7 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @param index        the current position (start of hex digits)
      * @return true if a valid 3-digit hex code was processed, false otherwise
      */
-    private boolean processDoubleTag(final StringBuilder builder, final char[] messageChars, final int index) {
+    private boolean processDoubleTag(StringBuilder builder, char[] messageChars, int index) {
         if (index + 3 <= messageChars.length && this.isValidHexCode(messageChars, index, 3)) {
             builder.append(ColorCodesTranslator.MC_COLOR_CHAR).append('x');
             for (int i = index; i < index + 3; i++) {
@@ -188,7 +188,7 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @param index        the current position (start of hex digits)
      * @return true if a valid 6-digit hex code was processed, false otherwise
      */
-    private boolean processSingleTag(final StringBuilder builder, final char[] messageChars, final int index) {
+    private boolean processSingleTag(StringBuilder builder, char[] messageChars, int index) {
         if (index + 6 <= messageChars.length && this.isValidHexCode(messageChars, index, 6)) {
             builder.append(ColorCodesTranslator.MC_COLOR_CHAR).append('x');
             for (int i = index; i < index + 6; i++) {
@@ -211,9 +211,9 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @param length the number of characters to validate
      * @return true if all characters are valid hex digits, false otherwise
      */
-    private boolean isValidHexCode(final char[] chars, final int start, final int length) {
+    private boolean isValidHexCode(char[] chars, int start, int length) {
         for (int i = start; i < start + length; i++) {
-            char tmp = chars[i];
+            final char tmp = chars[i];
             if (!((tmp >= '0' && tmp <= '9') || (tmp >= 'a' && tmp <= 'f') || (tmp >= 'A' && tmp <= 'F'))) {
                 return false;
             }
@@ -233,7 +233,7 @@ public final class AdvancedStringColorizer implements StringColorizer {
      * @param isHashtag   true if ended in '&#' state
      * @param isDoubleTag true if ended in '&##' state
      */
-    private void appendRemainingColorTags(final StringBuilder builder, final boolean isColor, final boolean isHashtag, final boolean isDoubleTag) {
+    private void appendRemainingColorTags(StringBuilder builder, boolean isColor, boolean isHashtag, boolean isDoubleTag) {
         if (isColor) {
             builder.append('&');
         } else if (isHashtag) {

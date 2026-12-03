@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.colorizer.utils;
 
 import lombok.experimental.UtilityClass;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Utility class for translating alternate color codes to Minecraft format.
@@ -46,11 +47,11 @@ public final class ColorCodesTranslator {
      * @return the text with translated color codes
      * @throws NullPointerException if textToTranslate is null
      */
-    public static String translateAlternateColorCodes(String textToTranslate) {
+    public static @NotNull String translateAlternateColorCodes(@NotNull String textToTranslate) {
         final char[] charArray = textToTranslate.toCharArray();
         for (int i = 0; i < charArray.length - 1; i++) {
             if (charArray[i] == ALT_COLOR_CHAR) {
-                char nextChar = charArray[i + 1];
+                final char nextChar = charArray[i + 1];
                 if ((nextChar == HEX_MARKER || nextChar == 'X') && i + 13 < charArray.length) {
                     i = processHexColorCode(charArray, i + 1);
                 } else if (isColorCharacter(nextChar)) {
@@ -100,7 +101,7 @@ public final class ColorCodesTranslator {
      * @param ch the character to check
      * @return true if the character is a valid hex digit, false otherwise
      */
-    public static boolean isHexCharacter(final char ch) {
+    public static boolean isHexCharacter(char ch) {
         return switch (ch) {
             case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
                     'a', 'A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F' -> true;
@@ -119,13 +120,13 @@ public final class ColorCodesTranslator {
      * @param startPos position of 'x' or 'X' character (after initial '&amp;')
      * @return new position after a hex sequence, or original position if invalid
      */
-    public static int processHexColorCode(char[] chars, int startPos) {
+    public static int processHexColorCode(char @NotNull [] chars, int startPos) {
         int i = startPos + 1; // skip 'x'/'X'
         int changed = 0;
 
         for (; i < chars.length - 1; i++) {
             if (chars[i] == ALT_COLOR_CHAR) {
-                char nextChar = chars[i + 1];
+                final char nextChar = chars[i + 1];
                 if (isHexCharacter(nextChar)) {
                     chars[i] = MC_COLOR_CHAR;
                     chars[++i] = (char) (nextChar | 0x20);

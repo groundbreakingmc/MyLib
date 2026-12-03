@@ -37,14 +37,14 @@ class DiskRepositoryTest {
 
     private static final KeyValueEncoder<UUID> UUID_ENCODER = new KeyValueEncoder<>() {
         public byte[] encode(UUID value) {
-            var buf = java.nio.ByteBuffer.allocate(16);
+            final var buf = java.nio.ByteBuffer.allocate(16);
             buf.putLong(value.getMostSignificantBits());
             buf.putLong(value.getLeastSignificantBits());
             return buf.array();
         }
 
         public UUID decode(byte[] data) {
-            var buf = java.nio.ByteBuffer.wrap(data);
+            final var buf = java.nio.ByteBuffer.wrap(data);
             return new UUID(buf.getLong(), buf.getLong());
         }
     };
@@ -70,24 +70,24 @@ class DiskRepositoryTest {
      * Polls up to 2 seconds for the writer thread to flush the expected value.
      */
     private static <K, V> void assertEventuallyEquals(KVRepository<K, V> repo, K key, V expected) {
-        long deadline = System.currentTimeMillis() + 2_000;
+        final long deadline = System.currentTimeMillis() + 2_000;
         while (System.currentTimeMillis() < deadline) {
             if (repo.load(key).map(expected::equals).orElse(false)) return;
             try {
                 Thread.sleep(10);
-            } catch (InterruptedException ignored) {
+            } catch (final InterruptedException ignored) {
             }
         }
         assertEquals(Optional.of(expected), repo.load(key));
     }
 
     private static <K, V> void assertEventuallyEmpty(KVRepository<K, V> repo, K key) {
-        long deadline = System.currentTimeMillis() + 2_000;
+        final long deadline = System.currentTimeMillis() + 2_000;
         while (System.currentTimeMillis() < deadline) {
             if (repo.load(key).isEmpty()) return;
             try {
                 Thread.sleep(10);
-            } catch (InterruptedException ignored) {
+            } catch (final InterruptedException ignored) {
             }
         }
         assertEquals(Optional.empty(), repo.load(key));
@@ -99,7 +99,7 @@ class DiskRepositoryTest {
 
     @Test
     void saveAndLoad(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("player1", "Alice");
         assertEventuallyEquals(repo, "player1", "Alice");
         repo.close();
@@ -107,14 +107,14 @@ class DiskRepositoryTest {
 
     @Test
     void loadReturnsEmptyForMissingKey(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         assertEquals(Optional.empty(), repo.load("ghost"));
         repo.close();
     }
 
     @Test
     void saveOverwritesPreviousValue(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "first");
         repo.save("key", "second");
         assertEventuallyEquals(repo, "key", "second");
@@ -123,7 +123,7 @@ class DiskRepositoryTest {
 
     @Test
     void deleteRemovesKey(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "value");
         repo.delete("key");
         assertEventuallyEmpty(repo, "key");
@@ -132,14 +132,14 @@ class DiskRepositoryTest {
 
     @Test
     void deleteNonExistentKeyDoesNotThrow(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         assertDoesNotThrow(() -> repo.delete("ghost"));
         repo.close();
     }
 
     @Test
     void multipleDifferentKeys(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("a", "1");
         repo.save("b", "2");
         repo.save("c", "3");
@@ -155,35 +155,35 @@ class DiskRepositoryTest {
 
     @Test
     void dataPersistedAfterReopen(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "persisted");
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("persisted"), repo2.load("key"));
         repo2.close();
     }
 
     @Test
     void deletePersistedAfterReopen(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "value");
         repo.delete("key");
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.empty(), repo2.load("key"));
         repo2.close();
     }
 
     @Test
     void updatePersistedAfterReopen(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "old");
         repo.save("key", "new");
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("new"), repo2.load("key"));
         repo2.close();
     }
@@ -194,7 +194,7 @@ class DiskRepositoryTest {
 
     @Test
     void cacheReturnsSavedValueImmediately(@TempDir Path dir) {
-        var repo = KVRepository.<String, String>builder()
+        final var repo = KVRepository.<String, String>builder()
                 .path(dir.resolve("test.db"))
                 .keyEncoder(STRING_ENCODER)
                 .valueEncoder(STRING_ENCODER)
@@ -209,7 +209,7 @@ class DiskRepositoryTest {
 
     @Test
     void unloadFromCacheDoesNotDeleteFromDisk(@TempDir Path dir) {
-        var repo = KVRepository.<String, String>builder()
+        final var repo = KVRepository.<String, String>builder()
                 .path(dir.resolve("test.db"))
                 .keyEncoder(STRING_ENCODER)
                 .valueEncoder(STRING_ENCODER)
@@ -219,7 +219,7 @@ class DiskRepositoryTest {
         repo.save("key", "value");
         repo.close();
 
-        var repo2 = KVRepository.<String, String>builder()
+        final var repo2 = KVRepository.<String, String>builder()
                 .path(dir.resolve("test.db"))
                 .keyEncoder(STRING_ENCODER)
                 .valueEncoder(STRING_ENCODER)
@@ -237,7 +237,7 @@ class DiskRepositoryTest {
 
     @Test
     void loadSeesQueuedWritesWithoutCache(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("key", "first");
         assertEquals(Optional.of("first"), repo.load("key"));
         repo.save("key", "second");
@@ -249,11 +249,11 @@ class DiskRepositoryTest {
 
     @Test
     void deletedValueDoesNotReturnToCache(@TempDir Path dir) {
-        var repo = open(dir, RepositoryConfig.withCache());
+        final var repo = open(dir, RepositoryConfig.withCache());
         repo.save("key", "value");
         repo.close();
 
-        var repo2 = open(dir, RepositoryConfig.withCache());
+        final var repo2 = open(dir, RepositoryConfig.withCache());
         repo2.delete("key");
         // A load right after the delete must not read the old record and cache it again.
         for (int i = 0; i < 100; i++) {
@@ -261,14 +261,14 @@ class DiskRepositoryTest {
         }
         repo2.close();
 
-        var repo3 = open(dir);
+        final var repo3 = open(dir);
         assertEquals(Optional.empty(), repo3.load("key"));
         repo3.close();
     }
 
     @Test
     void encoderErrorReachesCallerAndWriterKeepsWorking(@TempDir Path dir) {
-        var repo = KVRepository.<String, String>builder()
+        final var repo = KVRepository.<String, String>builder()
                 .path(dir.resolve("test.db"))
                 .keyEncoder(STRING_ENCODER)
                 .valueEncoder(
@@ -283,14 +283,14 @@ class DiskRepositoryTest {
         repo.save("key", "fine");
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("fine"), repo2.load("key"));
         repo2.close();
     }
 
     @Test
     void callsAfterCloseThrow(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.close();
         assertThrows(IllegalStateException.class, () -> repo.save("key", "value"));
         assertThrows(IllegalStateException.class, () -> repo.delete("key"));
@@ -301,13 +301,13 @@ class DiskRepositoryTest {
 
     @Test
     void flushCompletesAfterEarlierWrites(@TempDir Path dir) throws Exception {
-        var repo = open(dir);
+        final var repo = open(dir);
         for (int i = 0; i < 200; i++) repo.save("key-" + i, "value-" + i);
         repo.delete("key-0");
         repo.flush().get(5, TimeUnit.SECONDS);
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.empty(), repo2.load("key-0"));
         for (int i = 1; i < 200; i++) {
             assertEquals(Optional.of("value-" + i), repo2.load("key-" + i));
@@ -321,7 +321,7 @@ class DiskRepositoryTest {
 
     @Test
     void openingSameFileTwiceThrows(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         try {
             assertThrows(IllegalStateException.class, () -> open(dir));
         } finally {
@@ -331,11 +331,11 @@ class DiskRepositoryTest {
 
     @Test
     void canReopenAfterClose(@TempDir Path dir) {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.close();
 
         assertDoesNotThrow(() -> {
-            var repo2 = open(dir);
+            final var repo2 = open(dir);
             repo2.close();
         });
     }
@@ -346,15 +346,15 @@ class DiskRepositoryTest {
 
     @Test
     void concurrentSavesAllPersisted(@TempDir Path dir) throws Exception {
-        var repo = open(dir);
-        int threadCount = 8;
-        int writesPerThread = 50;
+        final var repo = open(dir);
+        final int threadCount = 8;
+        final int writesPerThread = 50;
 
-        var latch = new CountDownLatch(threadCount);
-        var executor = Executors.newFixedThreadPool(threadCount);
+        final var latch = new CountDownLatch(threadCount);
+        final var executor = Executors.newFixedThreadPool(threadCount);
 
         for (int t = 0; t < threadCount; t++) {
-            int tid = t;
+            final int tid = t;
             executor.submit(() -> {
                 for (int i = 0; i < writesPerThread; i++) {
                     repo.save("thread-" + tid + "-key-" + i, "value-" + i);
@@ -367,7 +367,7 @@ class DiskRepositoryTest {
         executor.shutdown();
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         for (int t = 0; t < threadCount; t++) {
             for (int i = 0; i < writesPerThread; i++) {
                 assertEquals(
@@ -382,14 +382,14 @@ class DiskRepositoryTest {
 
     @Test
     void concurrentReadsWhileWriting(@TempDir Path dir) throws Exception {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("stable", "present");
         repo.close();
 
-        var repo2 = open(dir);
-        int readerCount = 4;
-        var latch = new CountDownLatch(readerCount);
-        var executor = Executors.newFixedThreadPool(readerCount + 1);
+        final var repo2 = open(dir);
+        final int readerCount = 4;
+        final var latch = new CountDownLatch(readerCount);
+        final var executor = Executors.newFixedThreadPool(readerCount + 1);
 
         executor.submit(() -> {
             for (int i = 0; i < 100; i++) {
@@ -417,8 +417,8 @@ class DiskRepositoryTest {
 
     @Test
     void compactionPreservesAllLiveData(@TempDir Path dir) {
-        var config = new RepositoryConfig(false, 64, 0.01, 1L);
-        var repo = open(dir, config);
+        final var config = new RepositoryConfig(false, 64, 0.01, 1L);
+        final var repo = open(dir, config);
 
         for (int i = 0; i < 20; i++) {
             repo.save("key-" + i, "value-" + i);
@@ -428,7 +428,7 @@ class DiskRepositoryTest {
         }
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         for (int i = 0; i < 10; i++) {
             assertEquals(Optional.of("updated-" + i), repo2.load("key-" + i));
         }
@@ -440,15 +440,15 @@ class DiskRepositoryTest {
 
     @Test
     void compactionRemovesDeletedKeys(@TempDir Path dir) {
-        var config = new RepositoryConfig(false, 64, 0.01, 1L);
-        var repo = open(dir, config);
+        final var config = new RepositoryConfig(false, 64, 0.01, 1L);
+        final var repo = open(dir, config);
 
         repo.save("alive", "yes");
         repo.save("dead", "bye");
         repo.delete("dead");
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("yes"), repo2.load("alive"));
         assertEquals(Optional.empty(), repo2.load("dead"));
         repo2.close();
@@ -461,13 +461,13 @@ class DiskRepositoryTest {
         Arrays.fill(garbage, (byte) 0xFF);
         Files.write(dir.resolve("test.db.tmp"), garbage);
 
-        var config = new RepositoryConfig(false, 64, 0.01, 1L);
-        var repo = open(dir, config);
+        final var config = new RepositoryConfig(false, 64, 0.01, 1L);
+        final var repo = open(dir, config);
         for (int i = 0; i < 10; i++) repo.save("key-" + i, "value-" + i);
         for (int i = 0; i < 10; i++) repo.save("key-" + i, "updated-" + i);
         repo.close();
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         for (int i = 0; i < 10; i++) {
             assertEquals(Optional.of("updated-" + i), repo2.load("key-" + i));
         }
@@ -480,7 +480,7 @@ class DiskRepositoryTest {
 
     @Test
     void writeCutOffByCrashIsMovedAside(@TempDir Path dir) throws Exception {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("a", "1");
         repo.save("b", "2");
         repo.close();
@@ -488,21 +488,21 @@ class DiskRepositoryTest {
         // The start of a record whose write a crash cut off.
         Files.write(dir.resolve("test.db"), new byte[]{0, 0, 0, 0, 0, 0, 0}, StandardOpenOption.APPEND);
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("1"), repo2.load("a"));
         assertEquals(Optional.of("2"), repo2.load("b"));
         repo2.save("c", "3");
         repo2.close();
         assertTrue(hasCorruptFile(dir));
 
-        var repo3 = open(dir);
+        final var repo3 = open(dir);
         assertEquals(Optional.of("3"), repo3.load("c"));
         repo3.close();
     }
 
     @Test
     void recordNotMatchingItsChecksumIsCutOff(@TempDir Path dir) throws Exception {
-        var repo = open(dir);
+        final var repo = open(dir);
         repo.save("a", "1");
         repo.save("b", "2");
         repo.close();
@@ -513,7 +513,7 @@ class DiskRepositoryTest {
         bytes[bytes.length - 1] ^= 1;
         Files.write(file, bytes);
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("1"), repo2.load("a"));
         assertEquals(Optional.empty(), repo2.load("b"));
         repo2.close();
@@ -531,7 +531,7 @@ class DiskRepositoryTest {
         out.write(new byte[]{0, 0, 0}); // a write cut off by a crash
         Files.write(dir.resolve("test.db"), out.toByteArray());
 
-        var repo = open(dir);
+        final var repo = open(dir);
         assertEquals(Optional.of("4"), repo.load("a"));
         assertEquals(Optional.empty(), repo.load("b"));
         assertEquals(Optional.of("3"), repo.load("c"));
@@ -540,7 +540,7 @@ class DiskRepositoryTest {
         final byte[] magic = Arrays.copyOf(Files.readAllBytes(dir.resolve("test.db")), 4);
         assertArrayEquals("MLKV".getBytes(StandardCharsets.US_ASCII), magic);
 
-        var repo2 = open(dir);
+        final var repo2 = open(dir);
         assertEquals(Optional.of("4"), repo2.load("a"));
         assertEquals(Optional.of("3"), repo2.load("c"));
         repo2.close();
@@ -585,7 +585,7 @@ class DiskRepositoryTest {
 
     @Test
     void builderLambdaEncoders(@TempDir Path dir) {
-        var repo = KVRepository.<UUID, String>builder()
+        final var repo = KVRepository.<UUID, String>builder()
                 .path(dir.resolve("uuid.db"))
                 .keyEncoder(UUID_ENCODER)
                 .valueEncoder(
@@ -594,7 +594,7 @@ class DiskRepositoryTest {
                 )
                 .build();
 
-        UUID id = UUID.randomUUID();
+        final UUID id = UUID.randomUUID();
         repo.save(id, "player");
         assertEventuallyEquals(repo, id, "player");
         repo.close();

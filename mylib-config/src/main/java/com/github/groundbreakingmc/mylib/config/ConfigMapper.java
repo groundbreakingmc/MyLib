@@ -142,7 +142,7 @@ final class ConfigMapper {
     // ── List<X> / Set<X> ──────────────────────────────────────────────────────
 
     private static Object resolveListLike(Config config, RecordComponent component, ConfigField ann,
-                                           String path, boolean asSet) {
+                                          String path, boolean asSet) {
         final Class<?> declaredType = component.getType();
 
         // A serializer registered for the exact declared type (e.g. fastutil's IntList,
@@ -178,7 +178,7 @@ final class ConfigMapper {
     }
 
     private static Object resolveViaWholeContainerSerializer(Config config, ConfigSerializer<?> serializer, Object raw,
-                                                               ConfigField ann, String path) {
+                                                             ConfigField ann, String path) {
         if (raw == null) {
             if (ann.required()) throw config.missing(path);
             return null;
@@ -298,7 +298,7 @@ final class ConfigMapper {
             final Constructor<T> ctor = type.getDeclaredConstructor(paramTypes);
             ctor.setAccessible(true);
             return ctor.newInstance(args);
-        } catch (Exception e) {
+        } catch (final Exception e) {
             throw new RuntimeException("Failed to instantiate record " + type.getName(), e);
         }
     }
@@ -330,7 +330,7 @@ final class ConfigMapper {
             if (type == long.class || type == Long.class) return Long.parseLong(def);
             if (type == double.class || type == Double.class) return Double.parseDouble(def);
             if (type == float.class || type == Float.class) return Float.parseFloat(def);
-        } catch (NumberFormatException e) {
+        } catch (final NumberFormatException e) {
             throw new IllegalArgumentException(
                     "Invalid default value \"" + def + "\" for type " + type.getSimpleName()
                             + " at path: " + path, e
@@ -362,7 +362,7 @@ final class ConfigMapper {
         if (raw instanceof String s) {
             try {
                 return Integer.parseInt(s);
-            } catch (NumberFormatException ignored) {
+            } catch (final NumberFormatException ignored) {
                 // fall through to the single failure point below
             }
         }
@@ -374,7 +374,7 @@ final class ConfigMapper {
         if (raw instanceof String s) {
             try {
                 return Long.parseLong(s);
-            } catch (NumberFormatException ignored) {
+            } catch (final NumberFormatException ignored) {
                 // fall through to the single failure point below
             }
         }
@@ -386,7 +386,7 @@ final class ConfigMapper {
         if (raw instanceof String s) {
             try {
                 return Double.parseDouble(s);
-            } catch (NumberFormatException ignored) {
+            } catch (final NumberFormatException ignored) {
                 // fall through to the single failure point below
             }
         }
@@ -398,7 +398,7 @@ final class ConfigMapper {
         if (raw instanceof String s) {
             try {
                 return Float.parseFloat(s);
-            } catch (NumberFormatException ignored) {
+            } catch (final NumberFormatException ignored) {
                 // fall through to the single failure point below
             }
         }

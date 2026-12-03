@@ -2,16 +2,23 @@ package com.github.groundbreakingmc.mylib.database.kv.encoders.bukkit;
 
 import com.github.groundbreakingmc.mylib.database.kv.KeyValueEncoder;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.bytesToInt;
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.putInt;
 
+/**
+ * Stores an item array as its length and the items in its non-null slots.
+ *
+ * <p>Decoding returns an array of the same length with {@code null} in the empty slots.
+ */
 public final class ItemStackArrayEncoder implements KeyValueEncoder<ItemStack[]> {
 
     private final ItemStackEncoder itemStackEncoder = new ItemStackEncoder();
 
     @Override
-    public byte[] encode(ItemStack[] items) {
+    public byte @NotNull [] encode(@Nullable ItemStack @NotNull [] items) {
         final byte[][] serializedItems = new byte[items.length][];
         int totalAmount = 0;
         int totalSize = 0;
@@ -54,10 +61,10 @@ public final class ItemStackArrayEncoder implements KeyValueEncoder<ItemStack[]>
     }
 
     @Override
-    public ItemStack[] decode(byte[] data) {
+    public @Nullable ItemStack @NotNull [] decode(byte @NotNull [] data) {
         int offset = 0;
 
-        int arraySize = bytesToInt(data, offset);
+        final int arraySize = bytesToInt(data, offset);
         offset += 4;
 
         final ItemStack[] items = new ItemStack[arraySize];

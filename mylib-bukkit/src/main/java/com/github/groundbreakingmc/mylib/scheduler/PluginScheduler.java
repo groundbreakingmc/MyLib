@@ -61,7 +61,9 @@ public interface PluginScheduler {
             }
         };
 
-        /** Cancels future execution(s) of this task. */
+        /**
+         * Cancels future execution(s) of this task.
+         */
         void cancel();
 
         /**

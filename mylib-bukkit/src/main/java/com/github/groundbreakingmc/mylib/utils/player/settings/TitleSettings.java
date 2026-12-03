@@ -1,8 +1,12 @@
 package com.github.groundbreakingmc.mylib.utils.player.settings;
 
 import lombok.Builder;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A title read from a config line {@code title;subtitle;fadeIn;stay;fadeOut}. Times are in ticks.
+ */
 @Builder
 public class TitleSettings {
     @Builder.Default
@@ -16,8 +20,14 @@ public class TitleSettings {
     @Builder.Default
     public final int fadeOut = 10;
 
-    @Nullable
-    public static TitleSettings fromString(final String string) {
+    /**
+     * Parses {@code title;subtitle;fadeIn;stay;fadeOut}. Missing parts keep their defaults.
+     *
+     * @param string the line, or {@code null}
+     * @return the settings, or {@code null} if the line is {@code null}
+     * @throws NumberFormatException if a time is not a whole number
+     */
+    public static @Nullable TitleSettings fromString(@Nullable String string) {
         if (string == null) {
             return null;
         }
@@ -42,7 +52,7 @@ public class TitleSettings {
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return this.title + ";" + this.subtitle + ";" + this.fadeIn + ";" + this.stay + ";" + this.fadeOut;
     }
 }

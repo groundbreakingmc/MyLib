@@ -30,7 +30,7 @@ public final class CommandUtils {
      * @param input the raw buffer
      * @return the number of spaces
      */
-    public static int getLength(final String input) {
+    public static int getLength(@NotNull String input) {
         int amount = 0;
         for (int i = 0; i < input.length(); i++) {
             if (input.charAt(i) == ' ') {
@@ -49,8 +49,7 @@ public final class CommandUtils {
      * @param index  the argument, {@code 0} for the first one after the label
      * @return the argument, an empty string if it is still empty, or {@code null} if it wasn't started
      */
-    @Nullable
-    public static String getArgument(final String input, final int length, final int index) {
+    public static @Nullable String getArgument(@NotNull String input, int length, int index) {
         if (length <= index) {
             return null;
         }
@@ -60,7 +59,7 @@ public final class CommandUtils {
         int wordCount = 0;
 
         for (int i = input.indexOf(' '); i < input.length(); i++) {
-            char c = input.charAt(i);
+            final char c = input.charAt(i);
 
             if (Character.isWhitespace(c)) {
                 if (wordStart != -1) {
@@ -89,10 +88,15 @@ public final class CommandUtils {
     }
 
     /**
+     * Checks whether a completion starts with the input, ignoring case.
+     *
+     * @param input      the typed input
+     * @param completion the suggested completion
+     * @return {@code true} if the completion starts with the input
      * @deprecated Use {@link StringUtil#startsWithIgnoreCase(String, String)} instead
      */
     @Deprecated
-    public static boolean startsWithIgnoreCase(final String input, final String completion) {
+    public static boolean startsWithIgnoreCase(@Nullable String input, @Nullable String completion) {
         if (completion == null || input == null) {
             return false;
         }
@@ -109,7 +113,7 @@ public final class CommandUtils {
      * @param length the number of spaces in the buffer, from {@link #getLength(String)}
      * @return whether the previous word is {@code search}; {@code false} while fewer than three spaces were typed
      */
-    public static boolean isUsedBefore(final String buffer, final String search, final int length) {
+    public static boolean isUsedBefore(@NotNull String buffer, @NotNull String search, int length) {
         if (length <= 2) {
             return false;
         }
@@ -128,7 +132,7 @@ public final class CommandUtils {
      * @param args the arguments
      * @return the matching names
      */
-    public static List<String> tabCompletePlayerNames(final String[] args) {
+    public static @NotNull List<String> tabCompletePlayerNames(@NotNull String[] args) {
         if (args.length == 0) {
             return List.of();
         }
@@ -142,7 +146,7 @@ public final class CommandUtils {
      * @param input the typed part of the name
      * @return the matching names
      */
-    public static List<String> tabCompletePlayerNames(final String input) {
+    public static @NotNull List<String> tabCompletePlayerNames(@NotNull String input) {
         final Collection<? extends Player> onlinePlayers = Bukkit.getOnlinePlayers();
         final List<String> completions = new ObjectArrayList<>(onlinePlayers.size());
 
@@ -166,7 +170,7 @@ public final class CommandUtils {
      * @param args the arguments
      * @return the matching names
      */
-    public static List<String> tabCompleteOfflinePlayerNames(final String[] args) {
+    public static @NotNull List<String> tabCompleteOfflinePlayerNames(@NotNull String[] args) {
         if (args.length == 0) {
             return List.of();
         }
@@ -181,7 +185,7 @@ public final class CommandUtils {
      * @param input the typed part of the name
      * @return the matching names
      */
-    public static List<String> tabCompleteOfflinePlayerNames(final String input) {
+    public static @NotNull List<String> tabCompleteOfflinePlayerNames(@NotNull String input) {
         final OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
         final List<String> completions = new ObjectArrayList<>(offlinePlayers.length);
 
@@ -208,8 +212,7 @@ public final class CommandUtils {
      * @param args   the arguments
      * @return the matching names
      */
-    @NotNull
-    public static List<String> smartTabCompletePlayerNames(@NotNull CommandSender sender, @NotNull String[] args) {
+    public static @NotNull List<String> smartTabCompletePlayerNames(@NotNull CommandSender sender, @NotNull String[] args) {
         if (args.length == 0) {
             return List.of();
         }
@@ -228,8 +231,7 @@ public final class CommandUtils {
      * @param input  the typed part of the name
      * @return the matching names
      */
-    @NotNull
-    public static List<String> smartTabCompletePlayerNames(@NotNull Player sender, @NotNull String input) {
+    public static @NotNull List<String> smartTabCompletePlayerNames(@NotNull Player sender, @NotNull String input) {
         final Collection<? extends Player> onlinePlayers = Bukkit.getOnlinePlayers();
         final List<String> completions = new ObjectArrayList<>(onlinePlayers.size());
 
@@ -253,8 +255,7 @@ public final class CommandUtils {
      * @param list  the possible completions
      * @return the matching entries; the list itself if the input is empty
      */
-    @NotNull
-    public static List<String> tabComplete(@NotNull String input, @NotNull List<String> list) {
+    public static @NotNull List<String> tabComplete(@NotNull String input, @NotNull List<String> list) {
         if (input.isEmpty()) {
             return list;
         }

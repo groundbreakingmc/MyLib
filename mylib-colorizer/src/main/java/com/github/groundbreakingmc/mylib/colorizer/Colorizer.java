@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.colorizer;
 
 import com.github.groundbreakingmc.mylib.colorizer.string.FastHexStringColorizer;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -29,7 +30,7 @@ public interface Colorizer<R> {
      * @param message the message to colorize, may be null or empty
      * @return the colorized result, or null/empty if input was null/empty
      */
-    R colorize(@Nullable String message);
+    @NotNull R colorize(@Nullable String message);
 
     /**
      * Returns the raw representation of the colorized result, reflecting
@@ -46,7 +47,7 @@ public interface Colorizer<R> {
      * @param colorized the colorized result; may be null
      * @return the raw, pre-colorized representation, or null if input was null
      */
-    String toRaw(@Nullable R colorized);
+    @NotNull String toRaw(@Nullable R colorized);
 
     /**
      * Returns the given message as plain text, with all color codes,
@@ -63,7 +64,7 @@ public interface Colorizer<R> {
      * @param message the message to strip; may be null
      * @return plain text with all formatting removed, or null if input was null
      */
-    String stripColors(@Nullable R message);
+    @NotNull String stripColors(@Nullable R message);
 
     /**
      * Returns the number of visible characters in the given message.

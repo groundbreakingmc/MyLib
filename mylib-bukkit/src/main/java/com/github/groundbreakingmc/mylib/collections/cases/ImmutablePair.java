@@ -2,15 +2,24 @@ package com.github.groundbreakingmc.mylib.collections.cases;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * A immutable holder of two values. The values may be {@code null}.
+ *
+ * @param <L> the type of the left value
+ * @param <R> the type of the right value
+ */
 @RequiredArgsConstructor
 @Getter
 public class ImmutablePair<L, R> {
 
-    private final L left;
-    private final R right;
+    private final @Nullable L left;
+    private final @Nullable R right;
 
-    public boolean equals(final Object object) {
+    @Override
+    public boolean equals(@Nullable Object object) {
         if (this == object) return true;
         if (object == null || getClass() != object.getClass()) return false;
         final ImmutablePair<?, ?> other = (ImmutablePair<?, ?>) object;
@@ -18,11 +27,21 @@ public class ImmutablePair<L, R> {
                 && this.right.equals(other.right);
     }
 
-    public ImmutablePair<L, R> clone() {
+    @Override
+    public @NotNull ImmutablePair<L, R> clone() {
         return new ImmutablePair<>(this.left, this.right);
     }
 
-    public static <L, R> ImmutablePair<L, R> of(L left, R right) {
+    /**
+     * Creates a immutable pair of the given values.
+     *
+     * @param left  the left value
+     * @param right the right value
+     * @param <L>   the type of the left value
+     * @param <R>   the type of the right value
+     * @return the pair
+     */
+    public static <L, R> @NotNull ImmutablePair<L, R> of(@Nullable L left, @Nullable R right) {
         return new ImmutablePair<>(left, right);
     }
 

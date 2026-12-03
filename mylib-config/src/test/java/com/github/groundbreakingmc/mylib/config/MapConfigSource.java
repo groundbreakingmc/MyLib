@@ -23,35 +23,30 @@ final class MapConfigSource implements ConfigSource {
     }
 
     @Override
-    @Nullable
-    public Object raw(String path) {
+    public @Nullable Object raw(String path) {
         return data.get(path);
     }
 
     @Override
-    @Nullable
-    public String str(String path) {
+    public @Nullable String str(String path) {
         final Object v = data.get(path);
         return v instanceof String s ? s : null;
     }
 
     @Override
-    @Nullable
-    public Boolean bool(String path) {
+    public @Nullable Boolean bool(String path) {
         final Object v = data.get(path);
         return v instanceof Boolean b ? b : null;
     }
 
     @Override
-    @Nullable
-    public Integer integer(String path) {
+    public @Nullable Integer integer(String path) {
         final Object v = data.get(path);
         return v instanceof Integer i ? i : null;
     }
 
     @Override
-    @Nullable
-    public Long lng(String path) {
+    public @Nullable Long lng(String path) {
         final Object v = data.get(path);
         if (v instanceof Long l) return l;
         if (v instanceof Integer i) return i.longValue();
@@ -59,8 +54,7 @@ final class MapConfigSource implements ConfigSource {
     }
 
     @Override
-    @Nullable
-    public Double decimal(String path) {
+    public @Nullable Double decimal(String path) {
         final Object v = data.get(path);
         if (v instanceof Double d) return d;
         if (v instanceof Number n) return n.doubleValue();
@@ -68,24 +62,21 @@ final class MapConfigSource implements ConfigSource {
     }
 
     @Override
-    @Nullable
     @SuppressWarnings("unchecked")
-    public List<?> list(String path) {
+    public @Nullable List<?> list(String path) {
         final Object v = data.get(path);
         return v instanceof List<?> l ? l : null;
     }
 
     @Override
-    @Nullable
     @SuppressWarnings("unchecked")
-    public Map<String, ?> map(String path) {
+    public @Nullable Map<String, ?> map(String path) {
         final Object v = data.get(path);
         return v instanceof Map<?, ?> m ? (Map<String, ?>) m : null;
     }
 
     @Override
-    @Nullable
-    public ConfigSource section(String path) {
+    public @Nullable ConfigSource section(String path) {
         final Object v = data.get(path);
         if (!(v instanceof Map<?, ?> m)) return null;
         final Map<String, Object> section = new java.util.HashMap<>();

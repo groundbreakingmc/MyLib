@@ -29,6 +29,8 @@ public final class PaperPluginScheduler implements PluginScheduler {
     private final Plugin plugin;
 
     /**
+     * Creates a scheduler on the Paper schedulers.
+     *
      * @param plugin the plugin that owns the scheduled tasks
      */
     public PaperPluginScheduler(@NotNull Plugin plugin) {

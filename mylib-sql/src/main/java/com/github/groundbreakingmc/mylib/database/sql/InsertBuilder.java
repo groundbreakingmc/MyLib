@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.sql;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 import java.util.*;
@@ -30,9 +31,13 @@ import java.util.stream.Collectors;
 public class InsertBuilder {
 
     /**
-     * Start building an INSERT query for the given table.
+     * Starts an INSERT statement.
+     *
+     * @param database the database to run it on
+     * @param table    the table
+     * @return the step that takes the values
      */
-    public static InsertStep insert(@NotNull Database database, @NotNull String table) {
+    public static @NotNull InsertStep insert(@NotNull Database database, @NotNull String table) {
         return new Builder(database, table);
     }
 
@@ -45,9 +50,22 @@ public class InsertBuilder {
      */
     public interface InsertStep {
 
-        ValueStep value(@NotNull String column, @NotNull Object value);
+        /**
+         * Sets the value of a column.
+         *
+         * @param column the column
+         * @param value  the value, or {@code null} for SQL {@code NULL}
+         * @return the next step
+         */
+        @NotNull ValueStep value(@NotNull String column, @Nullable Object value);
 
-        ValueStep values(@NotNull Map<String, Object> values);
+        /**
+         * Sets the values of several columns.
+         *
+         * @param values the value of each column
+         * @return the next step
+         */
+        @NotNull ValueStep values(@NotNull Map<String, Object> values);
     }
 
     /**
@@ -55,37 +73,54 @@ public class InsertBuilder {
      */
     public interface ValueStep extends ExecuteStep {
 
-        ValueStep value(@NotNull String column, @NotNull Object value);
-
-        ValueStep values(@NotNull Map<String, Object> values);
-
         /**
-         * Skip silently on uniqueness-constraint violation.
-         */
-        ExecuteStep orIgnore();
-
-        /**
-         * Replace the conflicting row (SQLite only — {@code INSERT OR REPLACE}).
+         * Sets the value of a column.
          *
-         * @throws UnsupportedOperationException for non-SQLite databases
+         * @param column the column
+         * @param value  the value, or {@code null} for SQL {@code NULL}
+         * @return this step
          */
-        ExecuteStep orReplace();
+        @NotNull ValueStep value(@NotNull String column, @Nullable Object value);
 
         /**
-         * UPSERT: insert the row; if a conflict occurs, update the specified columns.
+         * Sets the values of several columns.
+         *
+         * @param values the value of each column
+         * @return this step
+         */
+        @NotNull ValueStep values(@NotNull Map<String, Object> values);
+
+        /**
+         * Skips the row if it breaks a uniqueness constraint.
+         *
+         * @return the final step
+         */
+        @NotNull ExecuteStep orIgnore();
+
+        /**
+         * Replaces the conflicting row with {@code INSERT OR REPLACE}. Only SQLite supports it.
+         *
+         * @return the final step
+         * @throws UnsupportedOperationException if the database is not SQLite
+         */
+        @NotNull ExecuteStep orReplace();
+
+        /**
+         * Inserts the row, or updates the given columns of the row it conflicts with.
          *
          * <ul>
-         *   <li><b>MySQL / MariaDB</b>: {@code ON DUPLICATE KEY UPDATE col=VALUES(col), …}
-         *       — {@code conflictTarget} is ignored.</li>
-         *   <li><b>SQLite</b>: {@code INSERT OR REPLACE INTO …}
-         *       — both {@code conflictTarget} and {@code updateColumns} are ignored.</li>
+         *   <li><b>MySQL / MariaDB</b>: {@code ON DUPLICATE KEY UPDATE col=VALUES(col), …};
+         *       {@code conflictTarget} is ignored.</li>
+         *   <li><b>SQLite</b>: {@code INSERT OR REPLACE INTO …}; {@code conflictTarget} and
+         *       {@code updateColumns} are ignored.</li>
          *   <li><b>PostgreSQL / H2</b>: {@code ON CONFLICT (conflictTarget) DO UPDATE SET col=EXCLUDED.col, …}</li>
          * </ul>
          *
-         * @param conflictTarget PK / unique-index columns — required for PostgreSQL/H2.
-         * @param updateColumns  Columns to overwrite when the row already exists.
+         * @param conflictTarget the primary key or unique columns; required for PostgreSQL and H2
+         * @param updateColumns  the columns to overwrite when the row already exists
+         * @return the final step
          */
-        ExecuteStep upsert(@NotNull String[] conflictTarget, @NotNull String... updateColumns);
+        @NotNull ExecuteStep upsert(@NotNull String[] conflictTarget, @NotNull String... updateColumns);
     }
 
     /**
@@ -94,27 +129,35 @@ public class InsertBuilder {
     public interface ExecuteStep {
 
         /**
-         * Execute immediately.
+         * Runs the statement.
          *
-         * @return number of affected rows
+         * @return the number of affected rows
+         * @throws SQLException          if the statement fails
+         * @throws IllegalStateException if an upsert has no {@code conflictTarget} where one is required
          */
         int execute() throws SQLException;
 
         /**
-         * Build the SQL string without executing.
+         * Builds the SQL without running it.
+         *
+         * @return the SQL, with {@code ?} for the values
+         * @throws IllegalStateException if an upsert has no {@code conflictTarget} where one is required
          */
-        String buildQuery();
+        @NotNull String buildQuery();
 
         /**
-         * Values in column-declaration order.
+         * Returns the values in the order of the columns.
+         *
+         * @return a new array of the values
          */
-        Object[] getValues();
+        @NotNull Object[] getValues();
 
         /**
-         * Prepare for reuse. Returns an {@link InsertQuery} that accepts
-         * different parameter sets on each call.
+         * Prepares the statement to run many times with different values.
+         *
+         * @return the prepared statement
          */
-        InsertQuery prepare();
+        @NotNull InsertQuery prepare();
     }
 
     // -------------------------------------------------------------------------
@@ -145,7 +188,7 @@ public class InsertBuilder {
         // -- Value accumulation ------------------------------------------------
 
         @Override
-        public ValueStep value(@NotNull String column, @NotNull Object value) {
+        public ValueStep value(@NotNull String column, @Nullable Object value) {
             this.valueMap.put(column, value);
             return this;
         }

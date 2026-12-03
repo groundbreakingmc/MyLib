@@ -31,15 +31,15 @@ public class FakePluginUtils {
      * @return the configured fake plugin instance
      * @throws RuntimeException if plugin creation or setup fails
      */
-    public static Plugin create(@NotNull PluginDescriptionFile description, @Nullable Logger logger) {
+    public static @NotNull Plugin create(@NotNull PluginDescriptionFile description, @Nullable Logger logger) {
         try {
             final Unsafe unsafe = getUnsafe();
             final FakePlugin plugin = (FakePlugin) unsafe.allocateInstance(FakePlugin.class);
             setupJavaPlugin(plugin, description, logger);
             return plugin;
-        } catch (RuntimeException ex) {
+        } catch (final RuntimeException ex) {
             throw ex;
-        } catch (Throwable th) {
+        } catch (final Throwable th) {
             throw new RuntimeException(th);
         }
     }
@@ -78,7 +78,7 @@ public class FakePluginUtils {
             final Field loggerField = JavaPlugin.class.getDeclaredField("logger");
             loggerField.setAccessible(true);
             loggerField.set(plugin, logger != null ? logger : getLogger(plugin, description));
-        } catch (Throwable th) {
+        } catch (final Throwable th) {
             throw new RuntimeException(th);
         }
     }

@@ -33,8 +33,7 @@ public class ColorizerFactory {
      * @throws NullPointerException if mode is null
      * @see #createStringColorizer(String)
      */
-    @NotNull
-    public static ComponentColorizer createComponentColorizer(@NotNull String mode) {
+    public static @NotNull ComponentColorizer createComponentColorizer(@NotNull String mode) {
         return switch (mode.toUpperCase()) {
             case "MINI_MESSAGE", "MINIMESSAGE" -> new MiniMessageComponentColorizer();
             default -> new LegacyComponentColorizer(createStringColorizer(mode));
@@ -56,8 +55,7 @@ public class ColorizerFactory {
      * @return a string colorizer instance corresponding to the mode
      * @throws NullPointerException if mode is null
      */
-    @NotNull
-    public static StringColorizer createStringColorizer(@NotNull String mode) {
+    public static @NotNull StringColorizer createStringColorizer(@NotNull String mode) {
         return switch (mode.toUpperCase()) {
             case "HEX" -> new FastHexStringColorizer();
             case "PATTER_HEX" -> new HexStringColorizer();
@@ -75,7 +73,7 @@ public class ColorizerFactory {
      * @deprecated Use {@link #createStringColorizer(String)} instead
      */
     @Deprecated
-    public static StringColorizer createColorizer(final String mode) {
+    public static @NotNull StringColorizer createColorizer(@NotNull String mode) {
         return createStringColorizer(mode);
     }
 }

@@ -12,12 +12,26 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.Method;
 import java.util.Set;
 
+/**
+ * A registration of one listener method that can register and unregister itself.
+ */
 @SuppressWarnings("unused") @ApiStatus.Experimental
 public class RegisteredListener extends org.bukkit.plugin.RegisteredListener {
 
     private final Class<? extends Event> eventClass;
     private final Method executeMethod;
 
+    /**
+     * Creates a registration. It does not register anything yet.
+     *
+     * @param plugin          the plugin that owns the listener
+     * @param listener        the listener
+     * @param eventClass      the event the method takes
+     * @param executeMethod   the method
+     * @param executor        calls the method
+     * @param priority        the priority
+     * @param ignoreCancelled {@code true} to skip cancelled events
+     */
     public RegisteredListener(@NotNull Plugin plugin,
                               @NotNull Listener listener,
                               @NotNull Class<? extends Event> eventClass,
@@ -31,6 +45,13 @@ public class RegisteredListener extends org.bukkit.plugin.RegisteredListener {
         this.executeMethod = executeMethod;
     }
 
+    /**
+     * Registers the method for its event.
+     *
+     * @return {@code false} if the method is already registered
+     * @throws RuntimeException if the method does not take exactly one event
+     * @throws org.bukkit.plugin.IllegalPluginAccessException if the event has no handler list
+     */
     @ApiStatus.Experimental
     public boolean register() {
         final Class<?> checkClass;
@@ -62,6 +83,11 @@ public class RegisteredListener extends org.bukkit.plugin.RegisteredListener {
         return true;
     }
 
+    /**
+     * Unregisters the method.
+     *
+     * @return {@code false} if the method was not registered
+     */
     @ApiStatus.Experimental
     public boolean unregister() {
         final Set<ListenerUtils.ListenerData> listenerDataSet = ListenerUtils.REGISTERED.get(super.getListener());

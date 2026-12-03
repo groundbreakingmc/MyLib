@@ -81,9 +81,9 @@ public final class NmsUtils {
      */
     public static @Nullable Class<?> nmsClass(@NotNull String modernClassName, @NotNull String legacyClassName) {
         try {
-            String className = IS_1_17_OR_HIGHER ? modernClassName : legacyClassName;
+            final String className = IS_1_17_OR_HIGHER ? modernClassName : legacyClassName;
             return Class.forName(NMS_PACKAGE_PREFIX + className);
-        } catch (ClassNotFoundException ex) {
+        } catch (final ClassNotFoundException ex) {
             return null;
         }
     }
@@ -100,7 +100,7 @@ public final class NmsUtils {
     public static @Nullable Class<?> obcClass(@NotNull String className) {
         try {
             return Class.forName(OBC_PACKAGE_PREFIX + className);
-        } catch (ClassNotFoundException e) {
+        } catch (final ClassNotFoundException e) {
             return null;
         }
     }

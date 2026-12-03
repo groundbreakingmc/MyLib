@@ -49,8 +49,11 @@ public final class ConfigFactory {
     /**
      * Use when the config file is guaranteed to already exist, and you already
      * have a {@link File} pointing at it.
+     *
+     * @param configFile the config file
+     * @return the builder
      */
-    public static Builder of(@NotNull File configFile) {
+    public static @NotNull Builder of(@NotNull File configFile) {
         return new Builder(configFile, configFile.getName(), null);
     }
 
@@ -59,46 +62,53 @@ public final class ConfigFactory {
      *
      * @param dataFolder the plugin's data folder (or any parent directory)
      * @param fileName   the config's path in it, e.g. {@code "config.yml"} or {@code "messages/en.yml"}
+     * @return the builder
      */
-    public static Builder of(@NotNull File dataFolder, @NotNull String fileName) {
+    public static @NotNull Builder of(@NotNull File dataFolder, @NotNull String fileName) {
         return new Builder(new File(dataFolder, fileName), fileName, null);
     }
 
     /**
+     * Use when the default config is copied from the plugin jar if the file does not exist yet.
+     *
      * @param configFile path to the config file
      * @param resources  supplier of default resource streams (e.g. {@code plugin::getResource}).
      *                   Used to copy defaults when the config file doesn't exist yet.
      *                   Looked up by the file's own name (see {@link File#getName()}).
+     * @return the builder
      */
-    public static Builder of(@NotNull File configFile, @NotNull Function<String, InputStream> resources) {
+    public static @NotNull Builder of(@NotNull File configFile, @NotNull Function<String, InputStream> resources) {
         return new Builder(configFile, configFile.getName(), resources);
     }
 
     /**
+     * Use when the default config is copied from the plugin jar if the file does not exist yet.
+     *
      * @param dataFolder the plugin's data folder (or any parent directory)
      * @param fileName   the config's path in it, e.g. {@code "config.yml"} or {@code "messages/en.yml"}
      * @param resources  supplier of default resource streams (e.g. {@code plugin::getResource}).
      *                   Used to copy defaults when the config file doesn't exist yet.
      *                   Looked up by {@code fileName}.
+     * @return the builder
      */
-    public static Builder of(@NotNull File dataFolder, @NotNull String fileName,
-                             @NotNull Function<String, InputStream> resources) {
+    public static @NotNull Builder of(@NotNull File dataFolder, @NotNull String fileName,
+                                      @NotNull Function<String, InputStream> resources) {
         return new Builder(new File(dataFolder, fileName), fileName, resources);
     }
 
+    /**
+     * Sets how the config file is loaded, then loads it.
+     */
     public static final class Builder {
 
         private final File configFile;
         /** What the file is called in the jar and in errors. */
         private final String name;
-        @Nullable
-        private final Function<String, InputStream> resources;
+        private final @Nullable Function<String, InputStream> resources;
         private final SerializerRegistry registry = new SerializerRegistry();
 
-        @Nullable
-        private ConfigBackend backend;
-        @Nullable
-        private ConfigUpdater updater;
+        private @Nullable ConfigBackend backend;
+        private @Nullable ConfigUpdater updater;
         private double version = 0.0;
         private String versionPath = "config-version";
 
@@ -113,18 +123,24 @@ public final class ConfigFactory {
          * doesn't match, the existing file is backed up and replaced with the default resource.
          *
          * <p>Leave unset (or {@code 0.0}) to disable version checking entirely.
+         *
+         * @param version the expected version
+         * @return this builder
          */
-        public Builder version(double version) {
+        public @NotNull Builder version(double version) {
             this.version = version;
             return this;
         }
 
         /**
          * Updates an outdated file instead of replacing it: when the version doesn't match, the
-         * file is backed up as before, then the updater rewrites it from the default resource,
+         * file is backed up, then the updater rewrites it from the default resource,
          * keeping what the user set. Needs a {@link #version(double)}.
+         *
+         * @param updater rewrites the outdated file
+         * @return this builder
          */
-        public Builder updater(@NotNull ConfigUpdater updater) {
+        public @NotNull Builder updater(@NotNull ConfigUpdater updater) {
             this.updater = updater;
             return this;
         }
@@ -132,8 +148,11 @@ public final class ConfigFactory {
         /**
          * Path within the config where the version number is stored.
          * Defaults to {@code "config-version"}.
+         *
+         * @param versionPath the path of the version
+         * @return this builder
          */
-        public Builder versionPath(@NotNull String versionPath) {
+        public @NotNull Builder versionPath(@NotNull String versionPath) {
             this.versionPath = versionPath;
             return this;
         }
@@ -141,8 +160,11 @@ public final class ConfigFactory {
         /**
          * Backend used to parse/load the file, e.g. {@link ConfigBackends#CONFIGURATE_YAML}.
          * Required: there is no default, because every backend needs its own library.
+         *
+         * @param backend parses and loads the file
+         * @return this builder
          */
-        public Builder backend(@NotNull ConfigBackend backend) {
+        public @NotNull Builder backend(@NotNull ConfigBackend backend) {
             this.backend = backend;
             return this;
         }
@@ -150,8 +172,11 @@ public final class ConfigFactory {
         /**
          * Registers custom (de)serializers on top of whatever the target
          * wrapper (e.g. {@code BukkitConfig}) auto-registers.
+         *
+         * @param configure registers the serializers
+         * @return this builder
          */
-        public Builder serializers(@NotNull Consumer<SerializerRegistry> configure) {
+        public @NotNull Builder serializers(@NotNull Consumer<SerializerRegistry> configure) {
             configure.accept(this.registry);
             return this;
         }
@@ -162,7 +187,7 @@ public final class ConfigFactory {
          * @return the loaded config
          * @throws ConfigException if the file cannot be read or parsed; it is left as it is
          */
-        public Config load() {
+        public @NotNull Config load() {
             return this.load(Config::new);
         }
 
@@ -177,7 +202,7 @@ public final class ConfigFactory {
          * @return the loaded config
          * @throws ConfigException if the file cannot be read or parsed; it is left as it is
          */
-        public <C extends Config> C load(@NotNull ConfigWrapper<C> wrapper) {
+        public <C extends Config> @NotNull C load(@NotNull ConfigWrapper<C> wrapper) {
             return wrapper.wrap(this.loadSource(), this.registry, new ConfigLocation(this.name, ""));
         }
 
@@ -216,7 +241,7 @@ public final class ConfigFactory {
         private ConfigSource read(ConfigBackend backend) {
             try {
                 return backend.load(this.configFile);
-            } catch (IOException e) {
+            } catch (final IOException e) {
                 throw new ConfigException(this.name, "cannot be loaded: " + e.getMessage(), e);
             }
         }
@@ -233,7 +258,7 @@ public final class ConfigFactory {
                 if (parent != null && !parent.exists() && !parent.mkdirs())
                     throw new RuntimeException("Failed to create directory: " + parent);
                 Files.copy(in, dest.toPath());
-            } catch (IOException e) {
+            } catch (final IOException e) {
                 throw new RuntimeException("Failed to copy default config \"" + this.name + "\"", e);
             }
         }
@@ -251,7 +276,7 @@ public final class ConfigFactory {
                 final int n = Objects.requireNonNull(parent.listFiles()).length;
                 Files.copy(file.toPath(), new File(parent, "backup_" + n + "_" + file.getName()).toPath());
                 updater.update(file, in);
-            } catch (IOException e) {
+            } catch (final IOException e) {
                 throw new RuntimeException("Failed to update config \"" + this.name + "\"", e);
             }
         }

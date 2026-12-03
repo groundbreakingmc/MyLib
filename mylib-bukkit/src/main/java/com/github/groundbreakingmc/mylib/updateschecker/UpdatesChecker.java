@@ -4,6 +4,7 @@ import com.github.groundbreakingmc.mylib.logger.console.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -27,7 +28,7 @@ import java.util.concurrent.CompletionStage;
  * The URL is optional for notifications. Any different version string is an update.
  *
  * <p>Keep one instance for startup checks and update commands. Each network operation runs
- * on its own virtual thread instead of a server scheduler, so the checker works the same on
+ * on its own virtual thread, so the checker works the same on
  * Spigot, Paper and Folia; completion callbacks may run on that thread.
  */
 public final class UpdatesChecker {
@@ -37,7 +38,7 @@ public final class UpdatesChecker {
     private final String feedUrl;
     private final String updateCommand;
 
-    private CompletableFuture<Status> operation;
+    private @Nullable CompletableFuture<Status> operation;
     private boolean checking;
     private boolean autoUpdating;
 
@@ -46,7 +47,7 @@ public final class UpdatesChecker {
     /**
      * Last successful update link: null means no update, empty means the feed omitted its URL.
      */
-    private volatile String downloadLink;
+    private volatile @Nullable String downloadLink;
 
     /**
      * Creates a checker without starting a request.
@@ -71,7 +72,7 @@ public final class UpdatesChecker {
      * @return the check result, or {@link Status#BUSY} during an incompatible operation;
      * completes exceptionally if the check or scheduling fails
      */
-    public CompletionStage<Status> check() {
+    public @NotNull CompletionStage<Status> check() {
         return this.startOperation(true, false);
     }
 
@@ -84,7 +85,7 @@ public final class UpdatesChecker {
      * @return the check result, DOWNLOADED after automatic downloading, or BUSY;
      * completes exceptionally if checking, downloading or scheduling fails
      */
-    public CompletionStage<Status> check(boolean autoUpdate) {
+    public @NotNull CompletionStage<Status> check(boolean autoUpdate) {
         return this.startOperation(true, autoUpdate);
     }
 
@@ -94,7 +95,7 @@ public final class UpdatesChecker {
      *
      * @return NOT_CHECKED initially, then NO_UPDATE, UPDATE_AVAILABLE or FAILED
      */
-    public Status lastCheck() {
+    public @NotNull Status lastCheck() {
         return this.lastCheck;
     }
 
@@ -116,7 +117,7 @@ public final class UpdatesChecker {
      * @return DOWNLOADED, BUSY, or NOT_CHECKED/NO_UPDATE when no update is cached;
      * completes exceptionally on failure, including an unsuccessful prior check with no cache
      */
-    public CompletionStage<Status> downloadUpdate() {
+    public @NotNull CompletionStage<Status> downloadUpdate() {
         return this.startOperation(false, false);
     }
 

@@ -42,6 +42,8 @@ public @interface ConfigSection {
     /**
      * The config path of the section. Required.
      * Dot-separated for nested keys, e.g. {@code "punishment.commands"}.
+     *
+     * @return the path
      */
     String value();
 
@@ -51,6 +53,8 @@ public @interface ConfigSection {
      *
      * <p>If {@code false}, the component receives {@code null} when the section is absent.
      * The component type should be treated as nullable at the call site.
+     *
+     * @return whether the section must be present
      */
     boolean required() default true;
 }

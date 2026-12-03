@@ -110,7 +110,7 @@ public class ColorizerBenchmarks {
         final Matcher matcher = HEX_PATTERN.matcher(message);
         final StringBuilder builder = new StringBuilder(message.length() + 32);
         while (matcher.find()) {
-            String group = matcher.group(1);
+            final String group = matcher.group(1);
             matcher.appendReplacement(builder,
                     MC_COLOR_CHAR + "x" +
                             MC_COLOR_CHAR + group.charAt(0) +
@@ -133,7 +133,7 @@ public class ColorizerBenchmarks {
         final Matcher matcher = HEX_PATTERN.matcher(message);
         final StringBuilder builder = new StringBuilder(guessCapacity(message));
         while (matcher.find()) {
-            String group = matcher.group(1);
+            final String group = matcher.group(1);
             matcher.appendReplacement(builder,
                     MC_COLOR_CHAR + "x" +
                             MC_COLOR_CHAR + group.charAt(0) +

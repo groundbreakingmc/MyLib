@@ -9,6 +9,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BiFunction;
 
+/**
+ * Runs a command as the player of the context or as the console.
+ *
+ * @param <C> the type of context the action runs with
+ */
 @SuppressWarnings("unused")
 public class CommandAction<C extends ActionContext> implements Action<C> {
 
@@ -16,6 +21,13 @@ public class CommandAction<C extends ActionContext> implements Action<C> {
     private final boolean console;
     private final BiFunction<? super C, String, String> placeholders;
 
+    /**
+     * Creates an action that replaces {@code {player}} in the command with the name of the
+     * placeholder player of the context.
+     *
+     * @param action  the command without the leading slash
+     * @param console whether the console runs the command and not the player of the context
+     */
     public CommandAction(@NotNull String action, boolean console) {
         this(action, console, CommandAction::playerName);
     }

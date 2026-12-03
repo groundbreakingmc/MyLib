@@ -29,6 +29,8 @@ public final class BukkitPluginScheduler implements PluginScheduler {
     private final Plugin plugin;
 
     /**
+     * Creates a scheduler on the Bukkit scheduler.
+     *
      * @param plugin the plugin that owns the scheduled tasks
      */
     public BukkitPluginScheduler(@NotNull Plugin plugin) {
@@ -46,7 +48,7 @@ public final class BukkitPluginScheduler implements PluginScheduler {
     @Override
     public @NotNull Task asyncLater(@NotNull Runnable task, long delay, @NotNull TimeUnit unit) {
         Objects.requireNonNull(task, "task");
-        long ticks = toTicks(delay, unit);
+        final long ticks = toTicks(delay, unit);
         if (ticks == 0L) return this.async(task);
         return new BukkitTaskHandle(Bukkit.getScheduler()
                 .runTaskLaterAsynchronously(this.plugin, task, ticks));
@@ -220,8 +222,8 @@ public final class BukkitPluginScheduler implements PluginScheduler {
     private static long toTicks(long amount, @NotNull TimeUnit unit) {
         Objects.requireNonNull(unit, "unit");
         checkDelay(amount);
-        long nanos = unit.toNanos(amount); // saturates at Long.MAX_VALUE instead of overflowing
-        long ticks = nanos / NANOS_PER_TICK;
+        final long nanos = unit.toNanos(amount); // saturates at Long.MAX_VALUE instead of overflowing
+        final long ticks = nanos / NANOS_PER_TICK;
         return nanos % NANOS_PER_TICK == 0L ? ticks : ticks + 1L;
     }
 

@@ -137,7 +137,7 @@ public final class BukkitYamlFiles {
             if (in == null) throw new IllegalArgumentException("Resource not found in jar: " + path);
             Files.createDirectories(file.toPath().getParent());
             Files.copy(in, file.toPath());
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new UncheckedIOException("Failed to create " + path, e);
         }
     }

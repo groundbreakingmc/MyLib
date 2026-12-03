@@ -181,7 +181,7 @@ public class HexColorizerBenchmarks {
         return new String(charArray);
     }
 
-    public boolean isColorCharacter(final char ch) {
+    public boolean isColorCharacter(char ch) {
         return switch (ch) {
             case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
                     'a', 'A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F',
@@ -190,7 +190,7 @@ public class HexColorizerBenchmarks {
         };
     }
 
-    public boolean isHexCharacter(final char ch) {
+    public boolean isHexCharacter(char ch) {
         return switch (ch) {
             case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
                     'a', 'A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F' -> true;

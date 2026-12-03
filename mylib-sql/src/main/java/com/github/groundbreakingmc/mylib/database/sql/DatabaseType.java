@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.sql;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Supported database types with dialect-specific SQL generation.
  */
@@ -19,8 +21,10 @@ public enum DatabaseType {
     /**
      * Returns the INSERT prefix for a normal (non-ignore) insert.
      * All dialects use the same form here.
+     *
+     * @return the prefix
      */
-    public String insertPrefix() {
+    public @NotNull String insertPrefix() {
         return "INSERT INTO ";
     }
 
@@ -31,8 +35,10 @@ public enum DatabaseType {
      *   <li>MySQL / MariaDB → {@code INSERT IGNORE INTO}</li>
      *   <li>PostgreSQL / H2 → {@code INSERT INTO} (suffix carries the intent)</li>
      * </ul>
+     *
+     * @return the prefix
      */
-    public String insertIgnorePrefix() {
+    public @NotNull String insertIgnorePrefix() {
         return switch (this) {
             case SQLITE -> "INSERT OR IGNORE INTO ";
             case MYSQL, MARIADB -> "INSERT IGNORE INTO ";
@@ -47,8 +53,10 @@ public enum DatabaseType {
      *   <li>PostgreSQL / H2 → {@code ON CONFLICT DO NOTHING}</li>
      *   <li>Others           → empty string</li>
      * </ul>
+     *
+     * @return the suffix, with a leading space, or an empty string
      */
-    public String insertIgnoreSuffix() {
+    public @NotNull String insertIgnoreSuffix() {
         return switch (this) {
             case POSTGRESQL, H2 -> " ON CONFLICT DO NOTHING";
             default -> "";
@@ -62,6 +70,8 @@ public enum DatabaseType {
     /**
      * Returns whether this dialect supports a native upsert clause
      * ({@code ON DUPLICATE KEY UPDATE} / {@code ON CONFLICT DO UPDATE}).
+     *
+     * @return {@code true} if there is a native upsert
      */
     public boolean supportsNativeUpsert() {
         return switch (this) {
@@ -75,8 +85,9 @@ public enum DatabaseType {
      *
      * @param targetColumns conflict-target for PostgreSQL / H2 (e.g. {@code "(id)"}),
      *                      ignored for MySQL / MariaDB.
+     * @return the clause
      */
-    public String upsertClause(String targetColumns) {
+    public @NotNull String upsertClause(@NotNull String targetColumns) {
         return switch (this) {
             case MYSQL, MARIADB -> " ON DUPLICATE KEY UPDATE ";
             case POSTGRESQL, H2 -> " ON CONFLICT " + targetColumns + " DO UPDATE SET ";
@@ -87,8 +98,10 @@ public enum DatabaseType {
 
     /**
      * SQLite-only: prefix for an INSERT-or-REPLACE operation.
+     *
+     * @return the prefix
      */
-    public String insertOrReplacePrefix() {
+    public @NotNull String insertOrReplacePrefix() {
         if (this != SQLITE) {
             throw new UnsupportedOperationException(
                     "INSERT OR REPLACE is a SQLite-specific construct. Use upsertClause() for " + this.name());
@@ -101,14 +114,22 @@ public enum DatabaseType {
     // -------------------------------------------------------------------------
 
     /**
-     * All supported dialects share the same LIMIT / OFFSET syntax,
-     * so this is a convenience constant rather than a real dialect split.
+     * Returns the {@code LIMIT} clause. All supported databases write it the same way.
+     *
+     * @param limit the most rows to return
+     * @return the clause, with a leading space
      */
-    public String limitClause(int limit) {
+    public @NotNull String limitClause(int limit) {
         return " LIMIT " + limit;
     }
 
-    public String offsetClause(int offset) {
+    /**
+     * Returns the {@code OFFSET} clause. All supported databases write it the same way.
+     *
+     * @param offset the number of rows to skip
+     * @return the clause, with a leading space
+     */
+    public @NotNull String offsetClause(int offset) {
         return " OFFSET " + offset;
     }
 
@@ -118,8 +139,10 @@ public enum DatabaseType {
 
     /**
      * Returns the JDBC URL scheme for this type (without trailing {@code ://}).
+     *
+     * @return the scheme, such as {@code jdbc:mysql}
      */
-    public String jdbcScheme() {
+    public @NotNull String jdbcScheme() {
         return switch (this) {
             case SQLITE -> "jdbc:sqlite";
             case MYSQL -> "jdbc:mysql";
@@ -136,6 +159,8 @@ public enum DatabaseType {
     /**
      * Returns the conventional default port for this database type,
      * or -1 if the concept does not apply (e.g. SQLite, H2 in-memory).
+     *
+     * @return the port, or -1
      */
     public int defaultPort() {
         return switch (this) {

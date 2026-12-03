@@ -220,7 +220,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
 
         try {
             this.file = openChannel(path);
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             throw new UncheckedIOException("Can't open " + path, ex);
         }
         try {
@@ -228,10 +228,10 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
             // Left by a compaction interrupted before the swap; the data file is still whole.
             Files.deleteIfExists(this.tempPath());
             this.loadFile();
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             this.closeQuietly(ex);
             throw new UncheckedIOException("Can't read " + path, ex);
-        } catch (RuntimeException ex) {
+        } catch (final RuntimeException ex) {
             this.closeQuietly(ex);
             throw ex;
         }
@@ -281,7 +281,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
             // No save or delete runs while the read lock is held, so this is still the latest value.
             if (this.cache != null) this.cache.put(arrayKey, value);
             return Optional.of(value);
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             throw new UncheckedIOException(ex);
         } finally {
             this.lock.readLock().unlock();
@@ -324,7 +324,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
             try {
                 this.writerThread.join();
                 break;
-            } catch (InterruptedException ex) {
+            } catch (final InterruptedException ex) {
                 interrupted = true;
             }
         }
@@ -333,7 +333,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
         try (FileChannel channel = this.file) {
             // What the writer appended reaches the disk before the file closes.
             if (this.failure == null) channel.force(true);
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             throw new UncheckedIOException("Can't sync and close " + this.path, ex);
         }
 
@@ -409,7 +409,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
                 if (stopping) return;
                 this.checkAndCompact();
             }
-        } catch (Throwable th) {
+        } catch (final Throwable th) {
             this.stopWriting(th, flushes);
         }
     }
@@ -552,7 +552,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
                 Files.move(tempPath, this.path,
                         StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException ex) {
+            } catch (final IOException ex) {
                 // The old file is still in place, so reads go on with it.
                 this.file = openChannel(this.path);
                 this.lockFile();
@@ -581,7 +581,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
         if (directory == null) return;
         try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
             channel.force(true);
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             // Windows can't open a directory as a channel; the rename is as durable as its file system makes it.
         }
     }
@@ -755,7 +755,7 @@ final class DiskRepository<K, V> implements KVRepository<K, V> {
     private void closeQuietly(@NotNull Throwable cause) {
         try {
             this.file.close();
-        } catch (IOException ex) {
+        } catch (final IOException ex) {
             cause.addSuppressed(ex);
         }
     }

@@ -1,5 +1,8 @@
 package com.github.groundbreakingmc.mylib.server;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Provides information about the current server implementation.
  *
@@ -12,7 +15,7 @@ package com.github.groundbreakingmc.mylib.server;
  */
 public final class ServerInfo {
 
-    private static volatile ServerType SERVER_TYPE;
+    private static volatile @Nullable ServerType SERVER_TYPE;
 
     private ServerInfo() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
@@ -24,7 +27,7 @@ public final class ServerInfo {
      * @return detected {@link ServerType}; never {@code null}
      * @since 1.0.0
      */
-    public static ServerType serverType() {
+    public static @NotNull ServerType serverType() {
         if (SERVER_TYPE == null) {
             synchronized (ServerInfo.class) {
                 if (SERVER_TYPE == null) {
@@ -99,7 +102,7 @@ public final class ServerInfo {
         try {
             Class.forName(className, false, ServerInfo.class.getClassLoader());
             return true;
-        } catch (ClassNotFoundException | LinkageError ignored) {
+        } catch (final ClassNotFoundException | LinkageError ignored) {
             return false;
         }
     }

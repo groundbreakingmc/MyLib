@@ -45,7 +45,7 @@ public final class Durations {
         if (read == 0 || read != written.length()) return null;
         try {
             return Duration.ofMillis(millis.setScale(0, RoundingMode.HALF_UP).longValueExact());
-        } catch (ArithmeticException e) {
+        } catch (final ArithmeticException e) {
             // Longer than a long can hold.
             return null;
         }

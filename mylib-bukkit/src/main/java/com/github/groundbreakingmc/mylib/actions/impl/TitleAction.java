@@ -27,6 +27,14 @@ public final class TitleAction<C extends ActionContext> implements Action<C> {
     private final Function<? super C, Component> subtitle;
     private final Title.Times times;
 
+    /**
+     * Creates an action that colors the texts and fills {@code {player}}, and {@code {prefix}} and
+     * {@code {suffix}} from Vault.
+     *
+     * @param action    the value as the config has it, {@code title;subtitle;fade-in;stay;fade-out}
+     * @param colorizer colors the texts
+     * @throws NumberFormatException if a time is not a whole number
+     */
     public TitleAction(@NotNull String action, @NotNull ComponentColorizer colorizer) {
         this(action, action.split(";"), colorizer, new PlayerPlaceholders(colorizer));
     }
@@ -40,6 +48,15 @@ public final class TitleAction<C extends ActionContext> implements Action<C> {
         );
     }
 
+    /**
+     * Creates an action from ready texts that fills {@code {player}}, and {@code {prefix}} and
+     * {@code {suffix}} from Vault.
+     *
+     * @param title     the title
+     * @param subtitle  the subtitle
+     * @param times     how long the title fades in, stays and fades out
+     * @param colorizer writes the texts back as text and colors the Vault prefix and suffix
+     */
     public TitleAction(@NotNull Component title,
                        @NotNull Component subtitle,
                        @NotNull Title.Times times,
@@ -106,7 +123,9 @@ public final class TitleAction<C extends ActionContext> implements Action<C> {
         return this.rawValue;
     }
 
-    /** The times are written in ticks, as they are read. */
+    /**
+     * The times are written in ticks, as they are read.
+     */
     private static long ticks(Duration duration) {
         return duration.toMillis() / Ticks.SINGLE_TICK_DURATION_MS;
     }

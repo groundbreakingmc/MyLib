@@ -32,6 +32,7 @@ public final class InsertQuery implements Query {
     /**
      * Execute insert with provided values
      *
+     * @param params the values, in the order of the columns
      * @return number of affected rows
      */
     public int execute(@NotNull Object... params) throws SQLException {

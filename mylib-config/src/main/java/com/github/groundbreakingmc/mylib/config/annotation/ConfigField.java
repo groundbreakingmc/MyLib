@@ -47,6 +47,8 @@ public @interface ConfigField {
     /**
      * The config path to read from. Required.
      * Dot-separated for nested keys, e.g. {@code "commands.ban.enabled"}.
+     *
+     * @return the path
      */
     String value();
 
@@ -57,6 +59,8 @@ public @interface ConfigField {
      * <p>Empty string ({@code ""}, the default) means "no explicit default":
      * primitives fall back to their Java zero-values ({@code false}, {@code 0}, etc.),
      * and object types fall back to {@code null}.
+     *
+     * @return the default value as a string
      */
     String def() default "";
 
@@ -65,6 +69,8 @@ public @interface ConfigField {
      * when the path is absent, ignoring {@link #def()}.
      *
      * <p>Defaults to {@code false} — missing paths are handled by {@link #def()} or zero-value fallback.
+     *
+     * @return whether the value must be present
      */
     boolean required() default false;
 }

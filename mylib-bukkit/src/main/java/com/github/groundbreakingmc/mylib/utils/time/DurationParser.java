@@ -53,7 +53,7 @@ public class DurationParser {
         final StringBuilder unit = new StringBuilder(2); // small buffer to avoid resizing
 
         for (int i = 0; i < input.length(); i++) {
-            char c = input.charAt(i);
+            final char c = input.charAt(i);
 
             if (Character.isDigit(c)) {
                 if (!unit.isEmpty()) {
@@ -80,7 +80,7 @@ public class DurationParser {
      * @param nanos the duration in nanoseconds
      * @return the formatted string
      */
-    public String parse(long nanos) {
+    public @NotNull String parse(long nanos) {
         if (nanos == 0) return "0s";
 
         final StringBuilder result = new StringBuilder(32); // small buffer to avoid resizing
@@ -125,7 +125,7 @@ public class DurationParser {
             result.append(nanos).append("ns");
         }
 
-        int len = result.length();
+        final int len = result.length();
         if (len > 0 && result.charAt(len - 1) == ' ') {
             result.setLength(len - 1); // trim trailing space
         }

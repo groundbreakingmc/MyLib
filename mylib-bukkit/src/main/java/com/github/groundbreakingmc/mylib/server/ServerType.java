@@ -1,5 +1,8 @@
 package com.github.groundbreakingmc.mylib.server;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Enum representing known Minecraft server implementations.
  *
@@ -45,9 +48,9 @@ public enum ServerType {
     GALE(PAPER),
     LEAF(GALE);
 
-    private final ServerType forkParent;
+    private final @Nullable ServerType forkParent;
 
-    ServerType(ServerType forkParent) {
+    ServerType(@Nullable ServerType forkParent) {
         this.forkParent = forkParent;
     }
 
@@ -58,7 +61,7 @@ public enum ServerType {
      * @return parent server type, or {@code null}
      * @since 1.0.0
      */
-    public ServerType forkParent() {
+    public @Nullable ServerType forkParent() {
         return this.forkParent;
     }
 
@@ -77,7 +80,7 @@ public enum ServerType {
      * @return {@code true} if this type equals {@code type} or any ancestor in the fork chain equals {@code type}
      * @since 1.0.0
      */
-    public boolean isBasedOn(ServerType type) {
+    public boolean isBasedOn(@NotNull ServerType type) {
         ServerType current = this;
         while (current != null) {
             if (current == type) {

@@ -45,7 +45,7 @@ final class LambdaFactory {
             MethodHandles.Lookup metaLookup;
             try {
                 metaLookup = MethodHandles.privateLookupIn(iface, MethodHandles.lookup());
-            } catch (IllegalAccessException e) {
+            } catch (final IllegalAccessException e) {
                 metaLookup = lookup;
             }
 
@@ -60,9 +60,9 @@ final class LambdaFactory {
             // invoke() performs the implicit type adaptation transparently.
             // This path executes exactly once per lambda at initialisation.
             return (F) site.getTarget().invoke();
-        } catch (LambdaConversionException notDirect) {
+        } catch (final LambdaConversionException notDirect) {
             return createViaProxy(handle, iface, samMethod, notDirect);
-        } catch (Throwable e) {
+        } catch (final Throwable e) {
             throw new RuntimeException("Failed to create " + iface.getSimpleName() + " from: " + handle, e);
         }
     }
@@ -86,7 +86,7 @@ final class LambdaFactory {
                         throw new UnsupportedOperationException(method.toString());
                     }
             );
-        } catch (Throwable e) {
+        } catch (final Throwable e) {
             e.addSuppressed(cause);
             throw new RuntimeException("Failed to create " + iface.getSimpleName() + " from: " + handle, e);
         }

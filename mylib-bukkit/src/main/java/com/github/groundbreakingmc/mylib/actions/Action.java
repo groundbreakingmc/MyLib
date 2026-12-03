@@ -21,11 +21,15 @@ public interface Action<C extends ActionContext> {
 
     /**
      * Returns the prefix of this action (e.g., "message", "title").
+     *
+     * @return the prefix
      */
     @NotNull String prefix();
 
     /**
      * Returns the raw value without a prefix (e.g., "Hello world", "sound;1;2").
+     *
+     * @return the value
      */
     @NotNull String rawValue();
 

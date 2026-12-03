@@ -42,7 +42,7 @@ public final class ActionCreator<C extends ActionContext> {
      * @param action the full input string, including prefix
      * @return the created {@link Action}
      */
-    public Action<C> create(@NotNull String action) {
+    public @NotNull Action<C> create(@NotNull String action) {
         return this.factory.apply(action.substring(this.prefix.length()).trim());
     }
 
@@ -52,7 +52,7 @@ public final class ActionCreator<C extends ActionContext> {
      * @param rawValue the input string without a prefix
      * @return the created {@link Action}
      */
-    public Action<C> createFromRaw(@NotNull String rawValue) {
+    public @NotNull Action<C> createFromRaw(@NotNull String rawValue) {
         return this.factory.apply(rawValue);
     }
 
@@ -61,7 +61,7 @@ public final class ActionCreator<C extends ActionContext> {
      *
      * @return the action prefix
      */
-    public String prefix() {
+    public @NotNull String prefix() {
         return this.prefix;
     }
 }

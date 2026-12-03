@@ -4,6 +4,7 @@ import com.github.groundbreakingmc.mylib.config.Config;
 import com.github.groundbreakingmc.mylib.config.ConfigLocation;
 import com.github.groundbreakingmc.mylib.config.ConfigSerializer;
 import com.github.groundbreakingmc.mylib.config.SerializerRegistry;
+import com.github.groundbreakingmc.mylib.config.exception.ConfigMissingPathException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
 import com.github.groundbreakingmc.mylib.config.serializer.bukkit.*;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
@@ -12,6 +13,8 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.potion.PotionEffectType;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -40,7 +43,7 @@ public final class BukkitConfig extends Config {
      * @param registry the serializers of custom types
      * @param location the file and the section the values are in, for errors
      */
-    public BukkitConfig(ConfigSource source, SerializerRegistry registry, ConfigLocation location) {
+    public BukkitConfig(@NotNull ConfigSource source, @NotNull SerializerRegistry registry, @NotNull ConfigLocation location) {
         super(source, registry, location);
         this.registerBuiltins();
     }
@@ -58,104 +61,232 @@ public final class BukkitConfig extends Config {
     // ── Sub-sections stay BukkitConfig ────────────────────────────────────────
 
     @Override
-    protected Config wrap(ConfigSource source, ConfigLocation location) {
+    protected @NotNull Config wrap(@NotNull ConfigSource source, @NotNull ConfigLocation location) {
         return new BukkitConfig(source, this.registry, location);
     }
 
     // ── Location ──────────────────────────────────────────────────────────────
 
-    public Location findLocation(String path) {
+    /**
+     * Reads a location: a section with {@code world}, {@code x}, {@code y}, {@code z}, {@code yaw} and
+     * {@code pitch}. Missing numbers are 0.
+     *
+     * @param path where the location is
+     * @return the location
+     * @throws ConfigMissingPathException if the path is missing or the world is not loaded
+     */
+    public @NotNull Location findLocation(@NotNull String path) {
         return this.find(Location.class, path);
     }
 
-    public Location locationOr(String path, Location def) {
+    /**
+     * Reads a location: a section with {@code world}, {@code x}, {@code y}, {@code z}, {@code yaw} and
+     * {@code pitch}. Missing numbers are 0.
+     *
+     * @param path where the location is
+     * @param def  the location if the path is missing or the world is not loaded
+     * @return the location, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Location locationOr(@NotNull String path, @Nullable Location def) {
         return this.getOr(Location.class, path, def);
     }
 
     // ── Material ──────────────────────────────────────────────────────────────
 
-    public Material findMaterial(String path) {
+    /**
+     * Reads a material by its name, such as {@code DIAMOND}.
+     *
+     * @param path where the material is
+     * @return the material
+     * @throws ConfigMissingPathException if the path is missing or names no material
+     */
+    public @NotNull Material findMaterial(@NotNull String path) {
         return this.find(Material.class, path);
     }
 
-    public Material materialOr(String path, Material def) {
+    /**
+     * Reads a material by its name, such as {@code DIAMOND}.
+     *
+     * @param path where the material is
+     * @param def  the material if the path is missing or names no material
+     * @return the material, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Material materialOr(@NotNull String path, @Nullable Material def) {
         return this.getOr(Material.class, path, def);
     }
 
-    @Nullable
-    public List<Material> materialList(String path) {
+    /**
+     * Reads a list of materials by their names. Names of no material are skipped.
+     *
+     * @param path where the list is
+     * @return a new list, or {@code null} if the path is missing
+     */
+    public @Nullable List<Material> materialList(@NotNull String path) {
         return this.deserializeList(Material.class, path);
     }
 
-    public List<Material> materialListOr(String path, List<Material> def) {
+    /**
+     * Reads a list of materials by their names. Names of no material are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if the path is missing
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<Material> materialListOr(@NotNull String path, @Nullable List<Material> def) {
         final List<Material> value = this.materialList(path);
         return value != null ? value : def;
     }
 
     // ── Sound ─────────────────────────────────────────────────────────────────
 
-    public Sound findSound(String path) {
+    /**
+     * Reads a sound by its name, such as {@code ENTITY_PLAYER_LEVELUP}.
+     *
+     * @param path where the sound is
+     * @return the sound
+     * @throws ConfigMissingPathException if the path is missing or names no sound
+     */
+    public @NotNull Sound findSound(@NotNull String path) {
         return this.find(Sound.class, path);
     }
 
-    public Sound soundOr(String path, Sound def) {
+    /**
+     * Reads a sound by its name, such as {@code ENTITY_PLAYER_LEVELUP}.
+     *
+     * @param path where the sound is
+     * @param def  the sound if the path is missing or names no sound
+     * @return the sound, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Sound soundOr(@NotNull String path, @Nullable Sound def) {
         return this.getOr(Sound.class, path, def);
     }
 
-    @Nullable
-    public List<Sound> soundList(String path) {
+    /**
+     * Reads a list of sounds by their names. Names of no sound are skipped.
+     *
+     * @param path where the list is
+     * @return a new list, or {@code null} if the path is missing
+     */
+    public @Nullable List<Sound> soundList(@NotNull String path) {
         return this.deserializeList(Sound.class, path);
     }
 
-    public List<Sound> soundListOr(String path, List<Sound> def) {
+    /**
+     * Reads a list of sounds by their names. Names of no sound are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if the path is missing
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<Sound> soundListOr(@NotNull String path, @Nullable List<Sound> def) {
         final List<Sound> value = this.soundList(path);
         return value != null ? value : def;
     }
 
     // ── World ─────────────────────────────────────────────────────────────────
 
-    public World findWorld(String path) {
+    /**
+     * Reads a loaded world by its name.
+     *
+     * @param path where the world is
+     * @return the world
+     * @throws ConfigMissingPathException if the path is missing or names no world
+     */
+    public @NotNull World findWorld(@NotNull String path) {
         return this.find(World.class, path);
     }
 
-    public World worldOr(String path, World def) {
+    /**
+     * Reads a loaded world by its name.
+     *
+     * @param path where the world is
+     * @param def  the world if the path is missing or names no world
+     * @return the world, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable World worldOr(@NotNull String path, @Nullable World def) {
         return this.getOr(World.class, path, def);
     }
 
-    @Nullable
-    public List<World> worldList(String path) {
+    /**
+     * Reads a list of worlds by their names. Names of no world are skipped.
+     *
+     * @param path where the list is
+     * @return a new list, or {@code null} if the path is missing
+     */
+    public @Nullable List<World> worldList(@NotNull String path) {
         return this.deserializeList(World.class, path);
     }
 
-    public List<World> worldListOr(String path, List<World> def) {
+    /**
+     * Reads a list of worlds by their names. Names of no world are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if the path is missing
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<World> worldListOr(@NotNull String path, @Nullable List<World> def) {
         final List<World> value = this.worldList(path);
         return value != null ? value : def;
     }
 
     // ── PotionEffectType ──────────────────────────────────────────────────────
 
-    public PotionEffectType findEffect(String path) {
+    /**
+     * Reads a potion effect type by its name, such as {@code SPEED}.
+     *
+     * @param path where the effect is
+     * @return the effect
+     * @throws ConfigMissingPathException if the path is missing or names no effect
+     */
+    public @NotNull PotionEffectType findEffect(@NotNull String path) {
         return this.find(PotionEffectType.class, path);
     }
 
-    public PotionEffectType effectOr(String path, PotionEffectType def) {
+    /**
+     * Reads a potion effect type by its name, such as {@code SPEED}.
+     *
+     * @param path where the effect is
+     * @param def  the effect if the path is missing or names no effect
+     * @return the effect, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable PotionEffectType effectOr(@NotNull String path, @Nullable PotionEffectType def) {
         return this.getOr(PotionEffectType.class, path, def);
     }
 
-    @Nullable
-    public List<PotionEffectType> effectList(String path) {
+    /**
+     * Reads a list of effects by their names. Names of no effect are skipped.
+     *
+     * @param path where the list is
+     * @return a new list, or {@code null} if the path is missing
+     */
+    public @Nullable List<PotionEffectType> effectList(@NotNull String path) {
         return this.deserializeList(PotionEffectType.class, path);
     }
 
-    public List<PotionEffectType> effectListOr(String path, List<PotionEffectType> def) {
+    /**
+     * Reads a list of effects by their names. Names of no effect are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if the path is missing
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<PotionEffectType> effectListOr(@NotNull String path, @Nullable List<PotionEffectType> def) {
         final List<PotionEffectType> value = this.effectList(path);
         return value != null ? value : def;
     }
 
     // ── Shared list helper ────────────────────────────────────────────────────
 
-    @Nullable
-    private <T> List<T> deserializeList(Class<T> type, String path) {
+    private <T> @Nullable List<T> deserializeList(Class<T> type, String path) {
         final List<?> raw = this.source.list(path);
         if (raw == null) return null;
 

@@ -47,7 +47,7 @@ public final class LegacyComponentColorizer implements ComponentColorizer {
      * <ul>
      *   <li>Standard color codes: {@code &a}, {@code &l}, etc.</li>
      *   <li>Full hex codes: {@code &#rrggbb}</li>
-     *   <li>Short hex codes: {@code &##rgb}</li>
+     *   <li>Legacy hex codes: {@code &x&r&r&g&g&b&b}</li>
      * </ul>
      */
     public LegacyComponentColorizer() {
@@ -77,15 +77,15 @@ public final class LegacyComponentColorizer implements ComponentColorizer {
      * <p>
      * Special cases:
      * <ul>
-     *   <li>If message is null, returns a component containing the text "null"</li>
+     *   <li>If message is null, returns null</li>
      *   <li>If message is empty, returns an empty component</li>
      * </ul>
      *
      * @param message the message to colorize, may be null or empty
-     * @return the colorized component
+     * @return the colorized component, or {@code null} if the message is {@code null}
      */
     @Override
-    public Component colorize(@Nullable String message) {
+    public @Nullable Component colorize(@Nullable String message) {
         if (message == null) {
             return null;
         }
@@ -123,7 +123,7 @@ public final class LegacyComponentColorizer implements ComponentColorizer {
      * @return the legacy ampersand format string, or null/empty if input was null/empty
      */
     @Override
-    public String toRaw(@Nullable Component colorized) {
+    public @Nullable String toRaw(@Nullable Component colorized) {
         if (colorized == null) {
             return null;
         }
@@ -146,7 +146,7 @@ public final class LegacyComponentColorizer implements ComponentColorizer {
      * @return plain text content, or {@code null} if input was {@code null}
      */
     @Override
-    public String stripColors(@Nullable Component colorized) {
+    public @Nullable String stripColors(@Nullable Component colorized) {
         if (colorized == null) {
             return null;
         }

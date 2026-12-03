@@ -13,6 +13,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
+/**
+ * Fires {@link PlayerRegionEntryEvent} and {@link PlayerRegionLeaveEvent} when a player crosses
+ * the border of WorldGuard regions. The move is stopped if either event is cancelled; when the
+ * entry is cancelled, the leave event is not fired.
+ */
 @SuppressWarnings("unused")
 public class RegionWatcher extends Handler {
 
@@ -20,7 +25,7 @@ public class RegionWatcher extends Handler {
 
     private static boolean registered;
 
-    private RegionWatcher(final Session session) {
+    private RegionWatcher(Session session) {
         super(session);
     }
 
@@ -43,6 +48,11 @@ public class RegionWatcher extends Handler {
         return event.callEvent();
     }
 
+    /**
+     * Starts watching the region borders of all players.
+     *
+     * @return {@code false} if it is already watching
+     */
     public static boolean register() {
         if (registered) {
             return false;
@@ -53,6 +63,11 @@ public class RegionWatcher extends Handler {
         return true;
     }
 
+    /**
+     * Stops watching the region borders.
+     *
+     * @return {@code false} if it is not watching
+     */
     public static boolean unregister() {
         if (!registered) {
             return false;
@@ -69,6 +84,9 @@ public class RegionWatcher extends Handler {
                 .getSessionManager();
     }
 
+    /**
+     * Creates a watcher for each WorldGuard session.
+     */
     public final static class RegionWatcherFactory extends Handler.Factory<RegionWatcher> {
 
         @Override

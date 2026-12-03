@@ -5,6 +5,7 @@ import com.github.groundbreakingmc.mylib.config.exception.SerializerTypeMismatch
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -32,8 +33,7 @@ public final class LocationSerializer implements ConfigSerializer<Location> {
     }
 
     @Override
-    @Nullable
-    public Location deserialize(Object value, String path) {
+    public @Nullable Location deserialize(@NotNull Object value, @NotNull String path) {
         if (!(value instanceof Map<?, ?> map)) {
             throw new SerializerTypeMismatchException(path, Map.class, value.getClass());
         }

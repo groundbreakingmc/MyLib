@@ -3,6 +3,7 @@ package com.github.groundbreakingmc.mylib.colorizer.utils;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Utility methods for measuring and stripping color codes from raw strings.
@@ -21,10 +22,10 @@ public final class ColorStrings {
      * <p>
      * Example: {@code "&aHello &cWorld"} → 11
      *
-     * @param message raw message with {@code &} color codes
-     * @return visual character count
+     * @param message raw message with {@code &} color codes; may be null
+     * @return visual character count, or {@code 0} if the message is null or empty
      */
-    public static int basicVisualLength(String message) {
+    public static int basicVisualLength(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return 0;
         }
@@ -58,10 +59,10 @@ public final class ColorStrings {
      * <p>
      * Example: {@code "&#ff5555Hello &aWorld"} → 11
      *
-     * @param message raw message with {@code &} and {@code &#} color codes
-     * @return visual character count
+     * @param message raw message with {@code &} and {@code &#} color codes; may be null
+     * @return visual character count, or {@code 0} if the message is null or empty
      */
-    public static int hexVisualLength(String message) {
+    public static int hexVisualLength(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return 0;
         }
@@ -109,10 +110,10 @@ public final class ColorStrings {
      * <p>
      * Example: {@code "&##f5aHello"} → 5
      *
-     * @param message raw message with advanced color codes
-     * @return visual character count
+     * @param message raw message with advanced color codes; may be null
+     * @return visual character count, or {@code 0} if the message is null or empty
      */
-    public static int advancedVisualLength(String message) {
+    public static int advancedVisualLength(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return 0;
         }
@@ -167,10 +168,10 @@ public final class ColorStrings {
      * <p>
      * Example: {@code "<red>Hello</red> <bold>World</bold>"} → 11
      *
-     * @param message raw message with MiniMessage tags
-     * @return visual character count
+     * @param message raw message with MiniMessage tags; may be null
+     * @return visual character count, or {@code 0} if the message is null or empty
      */
-    public static int miniMessageVisualLength(String message) {
+    public static int miniMessageVisualLength(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return 0;
         }
@@ -189,7 +190,7 @@ public final class ColorStrings {
      * @param message raw message with {@code &} color codes; may be null
      * @return plain text without color codes, or {@code null} if input was {@code null}
      */
-    public static String basicStrip(String message) {
+    public static @Nullable String basicStrip(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -220,7 +221,7 @@ public final class ColorStrings {
      * @param message raw message; may be null
      * @return plain text without color codes, or {@code null} if input was {@code null}
      */
-    public static String hexStrip(String message) {
+    public static @Nullable String hexStrip(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -265,7 +266,7 @@ public final class ColorStrings {
      * @param message raw message; may be null
      * @return plain text without color codes, or {@code null} if input was {@code null}
      */
-    public static String advancedStrip(String message) {
+    public static @Nullable String advancedStrip(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -316,7 +317,7 @@ public final class ColorStrings {
      * @param message raw message with MiniMessage tags; may be null
      * @return plain text without tags, or {@code null} if input was {@code null}
      */
-    public static String miniMessageStrip(String message) {
+    public static @Nullable String miniMessageStrip(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -355,8 +356,8 @@ public final class ColorStrings {
 
     /**
      * Returns the index of the closing {@code >} of a MiniMessage tag,
-     * or {@code -1} if the tag is malformed (empty, contains spaces other than
-     * in quoted arguments, or is not properly closed).
+     * or {@code -1} if the tag is malformed (empty, contains another {@code <},
+     * or is not closed).
      *
      * @param chars source array
      * @param start position after the opening {@code <}

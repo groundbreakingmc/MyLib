@@ -23,31 +23,31 @@ public class CoordinateHashBenchmarkWarmup {
 
     @Benchmark
     public void stringConcatenation(Blackhole bh) {
-        int hash = ("x" + x + "y" + y + "z" + z).hashCode();
+        final int hash = ("x" + x + "y" + y + "z" + z).hashCode();
         bh.consume(hash);
     }
 
     @Benchmark
     public void bitwiseShiftXOR(Blackhole bh) {
-        int hash = x ^ (y << 10) ^ (z << 20);
+        final int hash = x ^ (y << 10) ^ (z << 20);
         bh.consume(hash);
     }
 
     @Benchmark
     public void bitwisePacking(Blackhole bh) {
-        int hash = (x & 0xFFF) | ((y & 0xFFF) << 12) | ((z & 0xFFF) << 24);
+        final int hash = (x & 0xFFF) | ((y & 0xFFF) << 12) | ((z & 0xFFF) << 24);
         bh.consume(hash);
     }
 
     @Benchmark
     public void spatialHashPrimes(Blackhole bh) {
-        int hash = x * 73856093 ^ y * 19349663 ^ z * 83492791;
+        final int hash = x * 73856093 ^ y * 19349663 ^ z * 83492791;
         bh.consume(hash);
     }
 
     @Benchmark // fastest
     public void bitwiseShiftPacking(Blackhole bh) {
-        int hash = (y << 8) | (z << 4) | x;
+        final int hash = (y << 8) | (z << 4) | x;
         bh.consume(hash);
     }
 }

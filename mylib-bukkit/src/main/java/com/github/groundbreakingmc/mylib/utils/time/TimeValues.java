@@ -2,6 +2,14 @@ package com.github.groundbreakingmc.mylib.utils.time;
 
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * The names of the time units, written after the numbers.
+ *
+ * @param days    the name of days
+ * @param hours   the name of hours
+ * @param minutes the name of minutes
+ * @param seconds the name of seconds
+ */
 public record TimeValues(
         String days,
         String hours,
@@ -9,6 +17,14 @@ public record TimeValues(
         String seconds
 ) {
 
+    /**
+     * Creates the unit names.
+     *
+     * @param days    the name of days
+     * @param hours   the name of hours
+     * @param minutes the name of minutes
+     * @param seconds the name of seconds
+     */
     public TimeValues(@NotNull String days,
                       @NotNull String hours,
                       @NotNull String minutes,

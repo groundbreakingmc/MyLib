@@ -19,11 +19,19 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.zip.GZIPOutputStream;
 
+/**
+ * Asynchronous file logger with automatic log rotation and archiving.
+ * <p>
+ * All write operations are performed in a background thread via ExecutorService.
+ * When a log file exceeds the size limit, it's automatically archived to a gzip file.
+ * An existing log file is archived the same way when the logger is created.
+ * After the first failed write the logger stops writing.
+ */
 public class FileLogger implements AutoCloseable {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    private static volatile ExecutorService globalExecutor;
+    private static volatile @Nullable ExecutorService globalExecutor;
 
     private final Path logPath;
     private final int maxSize;
@@ -36,19 +44,54 @@ public class FileLogger implements AutoCloseable {
     private BufferedWriter writer;
     private long currentSize = 0;
 
-    public FileLogger(String logFolder) throws IOException {
+    /**
+     * Creates a logger that writes to {@code latest.log} in the folder, rotates it at 2 MiB and uses the
+     * shared background thread.
+     *
+     * @param logFolder the folder of the log file and its archives; created if missing
+     * @throws IOException if the folder cannot be created, or the existing log cannot be archived or opened
+     */
+    public FileLogger(@NotNull String logFolder) throws IOException {
         this(logFolder, "latest.log", 2 << 20, globalExecutor());
     }
 
-    public FileLogger(String logFolder, String logFileName) throws IOException {
+    /**
+     * Creates a logger that writes to the given file, rotates it at 2 MiB and uses the shared background
+     * thread.
+     *
+     * @param logFolder   the folder of the log file and its archives; created if missing
+     * @param logFileName the name of the log file in the folder
+     * @throws IOException if the folder cannot be created, or the existing log cannot be archived or opened
+     */
+    public FileLogger(@NotNull String logFolder, @NotNull String logFileName) throws IOException {
         this(logFolder, logFileName, 2 << 20, globalExecutor());
     }
 
-    public FileLogger(String logFolder, String logFileName, int maxSize) throws IOException {
+    /**
+     * Creates a logger that writes to the given file and uses the shared background thread.
+     *
+     * @param logFolder   the folder of the log file and its archives; created if missing
+     * @param logFileName the name of the log file in the folder
+     * @param maxSize     the size in bytes after which the file is archived and started anew
+     * @throws IOException if the folder cannot be created, or the existing log cannot be archived or opened
+     */
+    public FileLogger(@NotNull String logFolder, @NotNull String logFileName, int maxSize) throws IOException {
         this(logFolder, logFileName, maxSize, globalExecutor());
     }
 
-    public FileLogger(String logFolder, String logFileName, int maxSize, @Nullable ExecutorService executor) throws IOException {
+    /**
+     * Creates a logger that writes to the given file on the given executor.
+     * <p>
+     * The executor must run the tasks one at a time, for example a single-thread executor, because the
+     * file is written without locks. {@link #close()} shuts it down.
+     *
+     * @param logFolder   the folder of the log file and its archives; created if missing
+     * @param logFileName the name of the log file in the folder
+     * @param maxSize     the size in bytes after which the file is archived and started anew
+     * @param executor    the executor that writes the file
+     * @throws IOException if the folder cannot be created, or the existing log cannot be archived or opened
+     */
+    public FileLogger(@NotNull String logFolder, @NotNull String logFileName, int maxSize, @NotNull ExecutorService executor) throws IOException {
         this.logPath = Path.of(logFolder, logFileName);
         this.maxSize = maxSize;
         this.executor = executor;
@@ -59,10 +102,10 @@ public class FileLogger implements AutoCloseable {
     }
 
     /**
-     * Asynchronous file logger with automatic log rotation and archiving.
-     * <p>
-     * All write operations are performed in a background thread via ExecutorService.
-     * When a log file exceeds the size limit, it's automatically archived to a gzip file.
+     * Writes an entry with the current time to the file in the background. Does nothing after the logger
+     * is closed or a write failed.
+     *
+     * @param logEntry supplies the entry text; called on the background thread
      */
     public void log(@NotNull Supplier<String> logEntry) {
         if (this.failed || this.closed) return;
@@ -81,8 +124,8 @@ public class FileLogger implements AutoCloseable {
                 this.writer.newLine();
                 this.writer.flush();
                 this.currentSize += entrySize;
-            } catch (IOException e) {
-                // Log write failed, silently ignore
+            } catch (final IOException e) {
+                // There is nowhere to report the error, so stop writing
                 this.failed = true;
             }
         });
@@ -102,7 +145,7 @@ public class FileLogger implements AutoCloseable {
         this.executor.execute(() -> {
             try {
                 this.writer.close();
-            } catch (IOException e) {
+            } catch (final IOException e) {
                 // Ignore
             }
         });
@@ -111,20 +154,24 @@ public class FileLogger implements AutoCloseable {
             this.executor.shutdown();
             try {
                 this.executor.awaitTermination(2, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
+            } catch (final InterruptedException e) {
                 Thread.currentThread().interrupt();
                 this.executor.shutdownNow();
             }
         }
     }
 
+    /**
+     * Shuts down the shared background thread used by loggers created without an executor, waiting up to
+     * two seconds for queued entries. Loggers created later start a new one.
+     */
     public static void shutdownGlobalExecutor() {
         synchronized (FileLogger.class) {
             if (globalExecutor != null) {
                 globalExecutor.shutdown();
                 try {
                     globalExecutor.awaitTermination(2, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
+                } catch (final InterruptedException e) {
                     Thread.currentThread().interrupt();
                     globalExecutor.shutdownNow();
                 } finally {

@@ -5,6 +5,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 
+/**
+ * String helpers.
+ */
 @UtilityClass
 public class StringUtils {
 

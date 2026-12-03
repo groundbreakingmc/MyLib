@@ -40,7 +40,7 @@ public final class MiniMessageStringColorizer implements StringColorizer {
      * @return the message in legacy Minecraft format, or the original if null/empty
      */
     @Override
-    public String colorize(@Nullable String message) {
+    public @Nullable String colorize(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -71,7 +71,7 @@ public final class MiniMessageStringColorizer implements StringColorizer {
      * @return the message in MiniMessage format, or the original if null/empty
      */
     @Override
-    public String toRaw(@Nullable String colorized) {
+    public @Nullable String toRaw(@Nullable String colorized) {
         if (colorized == null) {
             return null;
         }
@@ -84,7 +84,7 @@ public final class MiniMessageStringColorizer implements StringColorizer {
     }
 
     @Override
-    public String stripColors(@Nullable String message) {
+    public @Nullable String stripColors(@Nullable String message) {
         return ColorStrings.miniMessageStrip(message);
     }
 

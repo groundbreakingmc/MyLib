@@ -4,6 +4,7 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 
 import java.io.File;
 import java.sql.*;
@@ -50,33 +51,59 @@ public class Database implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
-     * Creates a new Database {@link Builder}.
+     * Starts a builder.
+     *
+     * @return the builder
      */
-    public static Builder builder() {
+    public static @NotNull Builder builder() {
         return new Builder();
     }
 
-    public static Database sqlite(@NotNull String filePath) {
+    /**
+     * Opens an SQLite database without connection pooling.
+     *
+     * @param filePath the path of the database file
+     * @return the database
+     */
+    public static @NotNull Database sqlite(@NotNull String filePath) {
         return builder().sqlite(filePath).build();
     }
 
-    public static Database sqlite(@NotNull File file) {
+    /**
+     * Opens an SQLite database without connection pooling.
+     *
+     * @param file the database file
+     * @return the database
+     */
+    public static @NotNull Database sqlite(@NotNull File file) {
         return builder().sqlite(file).build();
     }
 
     /**
-     * Quick MySQL setup without connection pooling.
+     * Connects to MySQL on the default port without connection pooling.
+     *
+     * @param host     the server host
+     * @param database the database name
+     * @param username the user
+     * @param password the password
+     * @return the database
      */
-    public static Database mysql(@NotNull String host, @NotNull String database,
-                                 @NotNull String username, @NotNull String password) {
+    public static @NotNull Database mysql(@NotNull String host, @NotNull String database,
+                                          @NotNull String username, @NotNull String password) {
         return builder().mysql(host, database).credentials(username, password).useSimpleConnection().build();
     }
 
     /**
-     * Quick PostgreSQL setup without connection pooling.
+     * Connects to PostgreSQL on the default port without connection pooling.
+     *
+     * @param host     the server host
+     * @param database the database name
+     * @param username the user
+     * @param password the password
+     * @return the database
      */
-    public static Database postgresql(@NotNull String host, @NotNull String database,
-                                      @NotNull String username, @NotNull String password) {
+    public static @NotNull Database postgresql(@NotNull String host, @NotNull String database,
+                                               @NotNull String username, @NotNull String password) {
         return builder().postgresql(host, database).credentials(username, password).useSimpleConnection().build();
     }
 
@@ -85,10 +112,11 @@ public class Database implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
-     * Returns the {@link DatabaseType} this instance was configured for.
+     * Returns the type of the database, which decides the SQL dialect of the query builders.
+     *
+     * @return the type
      */
-    @NotNull
-    public DatabaseType type() {
+    public @NotNull DatabaseType type() {
         return this.type;
     }
 
@@ -97,9 +125,12 @@ public class Database implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
-     * Execute a DML statement (INSERT / UPDATE / DELETE).
+     * Runs an INSERT, UPDATE or DELETE statement in its own transaction.
      *
-     * @return number of affected rows
+     * @param query  the SQL, with {@code ?} for each parameter
+     * @param params the parameters, in the order of the {@code ?}
+     * @return the number of affected rows
+     * @throws SQLException if the statement fails
      */
     public int executeUpdate(@NotNull String query, @NotNull Object... params) throws SQLException {
         try (final Connection conn = this.connection()) {
@@ -108,7 +139,14 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Execute a DML statement on an existing connection (useful inside transactions).
+     * Runs an INSERT, UPDATE or DELETE statement on a connection and commits it. The statement is
+     * rolled back if it fails.
+     *
+     * @param connection the connection
+     * @param query      the SQL, with {@code ?} for each parameter
+     * @param params     the parameters, in the order of the {@code ?}
+     * @return the number of affected rows
+     * @throws SQLException if the statement fails
      */
     public int executeUpdate(@NotNull Connection connection, @NotNull String query,
                              @NotNull Object... params) throws SQLException {
@@ -118,7 +156,7 @@ public class Database implements AutoCloseable {
             final int affected = stmt.executeUpdate();
             connection.commit();
             return affected;
-        } catch (SQLException ex) {
+        } catch (final SQLException ex) {
             connection.rollback();
             throw ex;
         } finally {
@@ -127,17 +165,15 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Execute the same DML statement for multiple parameter sets in a single batch.
+     * Runs a statement once for each set of parameters, in one batch and one transaction. This is
+     * much faster than calling {@link #executeUpdate} in a loop.
      *
-     * <p>All rows are committed atomically. This is significantly faster than
-     * calling {@link #executeUpdate} in a loop when inserting or updating many rows.
-     *
-     * @param sql       Parameterised SQL (use {@code ?} placeholders).
-     * @param paramSets One {@code Object[]} per row; each array must match the
-     *                  placeholder count in {@code sql}.
-     * @return Array of update counts, one per row (see {@link Statement#executeBatch()}).
+     * @param sql       the SQL, with {@code ?} for each parameter
+     * @param paramSets the parameters of each run, each matching the {@code ?} in {@code sql}
+     * @return the update count of each run, see {@link Statement#executeBatch()}
+     * @throws SQLException if the batch fails; then nothing is written
      */
-    public int[] executeBatch(@NotNull String sql, @NotNull List<Object[]> paramSets) throws SQLException {
+    public int @NotNull [] executeBatch(@NotNull String sql, @NotNull List<Object[]> paramSets) throws SQLException {
         if (paramSets.isEmpty()) return new int[0];
         try (final Connection conn = this.connection()) {
             conn.setAutoCommit(false);
@@ -149,7 +185,7 @@ public class Database implements AutoCloseable {
                 final int[] results = stmt.executeBatch();
                 conn.commit();
                 return results;
-            } catch (SQLException ex) {
+            } catch (final SQLException ex) {
                 conn.rollback();
                 throw ex;
             } finally {
@@ -162,18 +198,36 @@ public class Database implements AutoCloseable {
     // Query execution
     // -------------------------------------------------------------------------
 
-    public <T> List<T> query(@NotNull String query, @NotNull ResultSetMapper<T> mapper,
-                             @NotNull Object... params) throws SQLException {
+    /**
+     * Runs a query and maps every row.
+     *
+     * @param query  the SQL, with {@code ?} for each parameter
+     * @param mapper turns a row into a value
+     * @param params the parameters, in the order of the {@code ?}
+     * @param <T>    the value type
+     * @return the values, in the order of the rows
+     * @throws SQLException if the query fails
+     */
+    public <T> @NotNull List<T> query(@NotNull String query, @NotNull ResultSetMapper<T> mapper,
+                                      @NotNull Object... params) throws SQLException {
         try (final Connection conn = this.connection()) {
             return this.query(conn, query, mapper, params);
         }
     }
 
     /**
-     * Execute a SELECT query and map all results using an existing connection.
+     * Runs a query on a connection and maps every row.
+     *
+     * @param connection the connection
+     * @param query      the SQL, with {@code ?} for each parameter
+     * @param mapper     turns a row into a value
+     * @param params     the parameters, in the order of the {@code ?}
+     * @param <T>        the value type
+     * @return the values, in the order of the rows
+     * @throws SQLException if the query fails
      */
-    public <T> List<T> query(@NotNull Connection connection, @NotNull String query,
-                             @NotNull ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
+    public <T> @NotNull List<T> query(@NotNull Connection connection, @NotNull String query,
+                                      @NotNull ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
         try (final PreparedStatement stmt = connection.prepareStatement(query)) {
             this.setParameters(stmt, params);
             try (final ResultSet rs = stmt.executeQuery()) {
@@ -185,20 +239,35 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Execute a SELECT query and return the first result, or {@code null}.
+     * Runs a query and maps the first row.
+     *
+     * @param query  the SQL, with {@code ?} for each parameter
+     * @param mapper turns a row into a value
+     * @param params the parameters, in the order of the {@code ?}
+     * @param <T>    the value type
+     * @return the value, or {@code null} if there are no rows
+     * @throws SQLException if the query fails
      */
-    public <T> T queryFirst(@NotNull String query, @NotNull ResultSetMapper<T> mapper,
-                            @NotNull Object... params) throws SQLException {
+    public <T> @Nullable T queryFirst(@NotNull String query, @NotNull ResultSetMapper<T> mapper,
+                                      @NotNull Object... params) throws SQLException {
         try (final Connection conn = this.connection()) {
             return this.queryFirst(conn, query, mapper, params);
         }
     }
 
     /**
-     * Execute a SELECT query and return the first result, or {@code null}, using an existing connection.
+     * Runs a query on a connection and maps the first row.
+     *
+     * @param connection the connection
+     * @param query      the SQL, with {@code ?} for each parameter
+     * @param mapper     turns a row into a value
+     * @param params     the parameters, in the order of the {@code ?}
+     * @param <T>        the value type
+     * @return the value, or {@code null} if there are no rows
+     * @throws SQLException if the query fails
      */
-    public <T> T queryFirst(@NotNull Connection connection, @NotNull String query,
-                            @NotNull ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
+    public <T> @Nullable T queryFirst(@NotNull Connection connection, @NotNull String query,
+                                      @NotNull ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
         try (final PreparedStatement stmt = connection.prepareStatement(query)) {
             this.setParameters(stmt, params);
             try (final ResultSet rs = stmt.executeQuery()) {
@@ -208,7 +277,12 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Returns {@code true} if at least one row matches the query.
+     * Checks whether a query returns any row.
+     *
+     * @param query  the SQL, with {@code ?} for each parameter
+     * @param params the parameters, in the order of the {@code ?}
+     * @return {@code true} if there is a row
+     * @throws SQLException if the query fails
      */
     public boolean exists(@NotNull String query, @NotNull Object... params) throws SQLException {
         try (final Connection conn = this.connection()) {
@@ -217,7 +291,13 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Returns {@code true} if at least one row matches the query, using an existing connection.
+     * Checks whether a query on a connection returns any row.
+     *
+     * @param connection the connection
+     * @param query      the SQL, with {@code ?} for each parameter
+     * @param params     the parameters, in the order of the {@code ?}
+     * @return {@code true} if there is a row
+     * @throws SQLException if the query fails
      */
     public boolean exists(@NotNull Connection connection, @NotNull String query,
                           @NotNull Object... params) throws SQLException {
@@ -234,8 +314,11 @@ public class Database implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
-     * Execute multiple statements inside a single transaction.
-     * Rolls back automatically on any exception.
+     * Runs statements in one transaction. If the callback throws, the transaction is rolled back and
+     * the exception is thrown on.
+     *
+     * @param callback runs the statements on the given connection
+     * @throws SQLException if a statement or the commit fails
      */
     public void transaction(@NotNull TransactionCallback callback) throws SQLException {
         try (final Connection conn = connection()) {
@@ -243,7 +326,7 @@ public class Database implements AutoCloseable {
             try {
                 callback.execute(conn);
                 conn.commit();
-            } catch (Exception ex) {
+            } catch (final Exception ex) {
                 conn.rollback();
                 throw ex;
             } finally {
@@ -256,6 +339,12 @@ public class Database implements AutoCloseable {
     // DDL
     // -------------------------------------------------------------------------
 
+    /**
+     * Runs CREATE TABLE statements, or any other statements without parameters, one after another.
+     *
+     * @param queries the statements
+     * @throws SQLException if a statement fails
+     */
     public void createTables(@NotNull String... queries) throws SQLException {
         try (final Connection conn = connection();
              final Statement stmt = conn.createStatement()) {
@@ -266,9 +355,12 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Obtain a raw connection from the pool (caller is responsible for closing).
+     * Takes a connection, from the pool if pooling is on. The caller closes it.
+     *
+     * @return the connection
+     * @throws SQLException if no connection can be made
      */
-    public Connection connection() throws SQLException {
+    public @NotNull Connection connection() throws SQLException {
         return this.connectionProvider.connection();
     }
 
@@ -276,19 +368,43 @@ public class Database implements AutoCloseable {
     // Query builder entry points
     // -------------------------------------------------------------------------
 
-    public SelectBuilder.SelectStep select(@NotNull String... columns) {
+    /**
+     * Starts a SELECT query.
+     *
+     * @param columns the columns to select; none selects {@code *}
+     * @return the step that takes the table
+     */
+    public @NotNull SelectBuilder.SelectStep select(@NotNull String... columns) {
         return SelectBuilder.select(this, columns);
     }
 
-    public InsertBuilder.InsertStep insert(@NotNull String table) {
+    /**
+     * Starts an INSERT statement.
+     *
+     * @param table the table
+     * @return the step that takes the values
+     */
+    public @NotNull InsertBuilder.InsertStep insert(@NotNull String table) {
         return InsertBuilder.insert(this, table);
     }
 
-    public UpdateBuilder.UpdateStep update(@NotNull String table) {
+    /**
+     * Starts an UPDATE statement.
+     *
+     * @param table the table
+     * @return the step that takes the new values
+     */
+    public @NotNull UpdateBuilder.UpdateStep update(@NotNull String table) {
         return UpdateBuilder.update(this, table);
     }
 
-    public DeleteBuilder.DeleteStep delete(@NotNull String table) {
+    /**
+     * Starts a DELETE statement.
+     *
+     * @param table the table
+     * @return the step that takes the conditions
+     */
+    public @NotNull DeleteBuilder.DeleteStep delete(@NotNull String table) {
         return DeleteBuilder.delete(this, table);
     }
 
@@ -317,7 +433,14 @@ public class Database implements AutoCloseable {
     @FunctionalInterface
     public interface ResultSetMapper<T> {
 
-        T map(@NotNull ResultSet rs) throws SQLException;
+        /**
+         * Maps the current row.
+         *
+         * @param rs the result set, at the row to map
+         * @return the value
+         * @throws SQLException if a column cannot be read
+         */
+        @UnknownNullability T map(@NotNull ResultSet rs) throws SQLException;
     }
 
     /**
@@ -326,6 +449,12 @@ public class Database implements AutoCloseable {
     @FunctionalInterface
     public interface TransactionCallback {
 
+        /**
+         * Runs statements on the connection of the transaction.
+         *
+         * @param connection the connection; do not close it or change its auto-commit
+         * @throws SQLException if a statement fails
+         */
         void execute(@NotNull Connection connection) throws SQLException;
     }
 
@@ -360,19 +489,25 @@ public class Database implements AutoCloseable {
         // -- Raw URL (kept for power-users / custom JDBC drivers) --------------
 
         /**
-         * Set the JDBC URL directly. You should also call {@link #type(DatabaseType)}
-         * so that query builders can apply the correct SQL dialect.
+         * Sets the JDBC URL. Call {@link #type(DatabaseType)} too, so that the query builders use the
+         * right SQL dialect.
+         *
+         * @param jdbcUrl the JDBC URL
+         * @return this builder
          */
-        public Builder jdbcUrl(@NotNull String jdbcUrl) {
+        public @NotNull Builder jdbcUrl(@NotNull String jdbcUrl) {
             this.jdbcUrl = jdbcUrl;
             return this;
         }
 
         /**
-         * Override the detected {@link DatabaseType}. Only needed when you set
-         * the JDBC URL manually via {@link #jdbcUrl(String)}.
+         * Sets the type of the database. Needed only with {@link #jdbcUrl(String)}; the other methods set
+         * it themselves.
+         *
+         * @param type the type
+         * @return this builder
          */
-        public Builder type(@NotNull DatabaseType type) {
+        public @NotNull Builder type(@NotNull DatabaseType type) {
             this.databaseType = type;
             return this;
         }
@@ -380,9 +515,12 @@ public class Database implements AutoCloseable {
         // -- Convenience URL builders ------------------------------------------
 
         /**
-         * Configure SQLite from a file path. Disables connection pooling automatically.
+         * Uses an SQLite file, without connection pooling.
+         *
+         * @param filePath the path of the database file
+         * @return this builder
          */
-        public Builder sqlite(@NotNull String filePath) {
+        public @NotNull Builder sqlite(@NotNull String filePath) {
             this.jdbcUrl = "jdbc:sqlite:" + filePath;
             this.databaseType = DatabaseType.SQLITE;
             this.usePooling = false;
@@ -390,109 +528,175 @@ public class Database implements AutoCloseable {
         }
 
         /**
-         * Configure SQLite from a {@link File}. Disables connection pooling automatically.
+         * Uses an SQLite file, without connection pooling.
+         *
+         * @param file the database file
+         * @return this builder
          */
-        public Builder sqlite(@NotNull File file) {
+        public @NotNull Builder sqlite(@NotNull File file) {
             return this.sqlite(file.getAbsolutePath());
         }
 
         /**
-         * Configure MySQL with the default port (3306).
+         * Uses MySQL on the default port, 3306.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @return this builder
          */
-        public Builder mysql(@NotNull String host, @NotNull String database) {
+        public @NotNull Builder mysql(@NotNull String host, @NotNull String database) {
             return this.mysql(host, 3306, database, null);
         }
 
         /**
-         * Configure MySQL with a custom port.
+         * Uses MySQL.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @return this builder
          */
-        public Builder mysql(@NotNull String host, int port, @NotNull String database) {
+        public @NotNull Builder mysql(@NotNull String host, int port, @NotNull String database) {
             return this.mysql(host, port, database, null);
         }
 
         /**
-         * Configure MySQL with connection parameters (e.g. {@code "?useSSL=false"}).
+         * Uses MySQL on the default port, 3306, with connection parameters.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @param params   the connection parameters, such as {@code ?useSSL=false}; the {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder mysql(@NotNull String host, @NotNull String database, @Nullable String params) {
+        public @NotNull Builder mysql(@NotNull String host, @NotNull String database, @Nullable String params) {
             return this.mysql(host, 3306, database, params);
         }
 
         /**
-         * Configure MySQL with all options.
+         * Uses MySQL with connection parameters.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @param params   the connection parameters, such as {@code ?useSSL=false}; the {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder mysql(@NotNull String host, int port,
-                             @NotNull String database, @Nullable String params) {
+        public @NotNull Builder mysql(@NotNull String host, int port,
+                                      @NotNull String database, @Nullable String params) {
             this.jdbcUrl = buildNetworkUrl("jdbc:mysql", host, port, database, params);
             this.databaseType = DatabaseType.MYSQL;
             return this;
         }
 
         /**
-         * Configure MariaDB with the default port (3306).
+         * Uses MariaDB on the default port, 3306.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @return this builder
          */
-        public Builder mariadb(@NotNull String host, @NotNull String database) {
+        public @NotNull Builder mariadb(@NotNull String host, @NotNull String database) {
             return this.mariadb(host, 3306, database, null);
         }
 
         /**
-         * Configure MariaDB with a custom port.
+         * Uses MariaDB.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @return this builder
          */
-        public Builder mariadb(@NotNull String host, int port, @NotNull String database) {
+        public @NotNull Builder mariadb(@NotNull String host, int port, @NotNull String database) {
             return this.mariadb(host, port, database, null);
         }
 
         /**
-         * Configure MariaDB with connection parameters.
+         * Uses MariaDB on the default port, 3306, with connection parameters.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @param params   the connection parameters; the leading {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder mariadb(@NotNull String host, @NotNull String database, @Nullable String params) {
+        public @NotNull Builder mariadb(@NotNull String host, @NotNull String database, @Nullable String params) {
             return this.mariadb(host, 3306, database, params);
         }
 
         /**
-         * Configure MariaDB with all options.
+         * Uses MariaDB with connection parameters.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @param params   the connection parameters; the leading {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder mariadb(@NotNull String host, int port,
-                               @NotNull String database, @Nullable String params) {
+        public @NotNull Builder mariadb(@NotNull String host, int port,
+                                        @NotNull String database, @Nullable String params) {
             this.jdbcUrl = buildNetworkUrl("jdbc:mariadb", host, port, database, params);
             this.databaseType = DatabaseType.MARIADB;
             return this;
         }
 
         /**
-         * Configure PostgreSQL with the default port (5432).
+         * Uses PostgreSQL on the default port, 5432.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @return this builder
          */
-        public Builder postgresql(@NotNull String host, @NotNull String database) {
+        public @NotNull Builder postgresql(@NotNull String host, @NotNull String database) {
             return this.postgresql(host, 5432, database, null);
         }
 
         /**
-         * Configure PostgreSQL with a custom port.
+         * Uses PostgreSQL.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @return this builder
          */
-        public Builder postgresql(@NotNull String host, int port, @NotNull String database) {
+        public @NotNull Builder postgresql(@NotNull String host, int port, @NotNull String database) {
             return this.postgresql(host, port, database, null);
         }
 
         /**
-         * Configure PostgreSQL with connection parameters.
+         * Uses PostgreSQL on the default port, 5432, with connection parameters.
+         *
+         * @param host     the server host
+         * @param database the database name
+         * @param params   the connection parameters, such as {@code ?sslmode=require}; the {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder postgresql(@NotNull String host, @NotNull String database, @Nullable String params) {
+        public @NotNull Builder postgresql(@NotNull String host, @NotNull String database, @Nullable String params) {
             return this.postgresql(host, 5432, database, params);
         }
 
         /**
-         * Configure PostgreSQL with all options.
+         * Uses PostgreSQL with connection parameters.
+         *
+         * @param host     the server host
+         * @param port     the server port
+         * @param database the database name
+         * @param params   the connection parameters, such as {@code ?sslmode=require}; the {@code ?} may be omitted
+         * @return this builder
          */
-        public Builder postgresql(@NotNull String host, int port,
-                                  @NotNull String database, @Nullable String params) {
+        public @NotNull Builder postgresql(@NotNull String host, int port,
+                                           @NotNull String database, @Nullable String params) {
             this.jdbcUrl = buildNetworkUrl("jdbc:postgresql", host, port, database, params);
             this.databaseType = DatabaseType.POSTGRESQL;
             return this;
         }
 
         /**
-         * Configure an H2 in-memory database. Disables connection pooling automatically.
+         * Uses an H2 database in memory, without connection pooling.
+         *
+         * @param databaseName the name of the database
+         * @return this builder
          */
-        public Builder h2Memory(@NotNull String databaseName) {
+        public @NotNull Builder h2Memory(@NotNull String databaseName) {
             this.jdbcUrl = "jdbc:h2:mem:" + databaseName;
             this.databaseType = DatabaseType.H2;
             this.usePooling = false;
@@ -500,9 +704,12 @@ public class Database implements AutoCloseable {
         }
 
         /**
-         * Configure an H2 file-based database.
+         * Uses an H2 database file.
+         *
+         * @param filePath the path of the database file
+         * @return this builder
          */
-        public Builder h2File(@NotNull String filePath) {
+        public @NotNull Builder h2File(@NotNull String filePath) {
             this.jdbcUrl = "jdbc:h2:file:" + filePath;
             this.databaseType = DatabaseType.H2;
             return this;
@@ -510,7 +717,14 @@ public class Database implements AutoCloseable {
 
         // -- Credentials -------------------------------------------------------
 
-        public Builder credentials(@Nullable String username, @Nullable String password) {
+        /**
+         * Sets the user and the password.
+         *
+         * @param username the user, or {@code null} for none
+         * @param password the password, or {@code null} for none
+         * @return this builder
+         */
+        public @NotNull Builder credentials(@Nullable String username, @Nullable String password) {
             this.username = username;
             this.password = password;
             return this;
@@ -518,46 +732,84 @@ public class Database implements AutoCloseable {
 
         // -- Pool settings -----------------------------------------------------
 
-        public Builder poolSize(int min, int max) {
+        /**
+         * Sets the size of the connection pool. The defaults are 4 and 16.
+         *
+         * @param min the number of idle connections the pool keeps
+         * @param max the most connections the pool opens
+         * @return this builder
+         */
+        public @NotNull Builder poolSize(int min, int max) {
             this.minIdle = min;
             this.maxPoolSize = max;
             return this;
         }
 
-        public Builder connectionTimeout(long millis) {
+        /**
+         * Sets how long to wait for a connection from the pool. The default is 10 seconds.
+         *
+         * @param millis the time in milliseconds
+         * @return this builder
+         */
+        public @NotNull Builder connectionTimeout(long millis) {
             this.connectionTimeout = millis;
             return this;
         }
 
-        public Builder idleTimeout(long millis) {
+        /**
+         * Sets how long a connection may stay idle in the pool before it is closed. The default is
+         * 10 minutes.
+         *
+         * @param millis the time in milliseconds
+         * @return this builder
+         */
+        public @NotNull Builder idleTimeout(long millis) {
             this.idleTimeout = millis;
             return this;
         }
 
-        public Builder maxLifetime(long millis) {
+        /**
+         * Sets the longest life of a connection in the pool. The default is 30 minutes.
+         *
+         * @param millis the time in milliseconds
+         * @return this builder
+         */
+        public @NotNull Builder maxLifetime(long millis) {
             this.maxLifetime = millis;
             return this;
         }
 
         /**
-         * Disable HikariCP — use a plain {@link java.sql.DriverManager} connection.
+         * Turns connection pooling off: every {@link Database#connection()} opens a new connection through
+         * {@link java.sql.DriverManager}.
+         *
+         * @return this builder
          */
-        public Builder useSimpleConnection() {
+        public @NotNull Builder useSimpleConnection() {
             this.usePooling = false;
             return this;
         }
 
         /**
-         * Enable HikariCP connection pooling (default for non-file-based databases).
+         * Turns HikariCP connection pooling on. It is on by default, except for SQLite and H2 in memory.
+         *
+         * @return this builder
          */
-        public Builder usePooling() {
+        public @NotNull Builder usePooling() {
             this.usePooling = true;
             return this;
         }
 
         // -- Build -------------------------------------------------------------
 
-        public Database build() {
+        /**
+         * Creates the database.
+         *
+         * @return the database
+         * @throws IllegalStateException if no URL is set
+         * @throws RuntimeException      if HikariCP cannot start the pool
+         */
+        public @NotNull Database build() {
             if (this.jdbcUrl == null || this.jdbcUrl.isEmpty()) {
                 throw new IllegalStateException(
                         "JDBC URL must be specified — use sqlite(), mysql(), postgresql(), etc.");
@@ -640,7 +892,7 @@ public class Database implements AutoCloseable {
                 config.setIdleTimeout(idleTimeout);
                 config.setMaxLifetime(maxLifetime);
                 return new HikariConnectionProvider(new HikariDataSource(config));
-            } catch (Throwable th) {
+            } catch (final Throwable th) {
                 throw new RuntimeException("Failed to initialise HikariCP. " +
                         "Make sure it is on the runtime classpath.", th);
             }
@@ -655,7 +907,7 @@ public class Database implements AutoCloseable {
         public void close() {
             try {
                 if (!this.dataSource.isClosed()) this.dataSource.close();
-            } catch (Exception ignored) {
+            } catch (final Exception ignored) {
             }
         }
     }

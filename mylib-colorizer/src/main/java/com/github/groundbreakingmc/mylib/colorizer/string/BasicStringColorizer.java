@@ -47,7 +47,7 @@ public final class BasicStringColorizer implements StringColorizer {
      * @return the message with translated color codes, or the original if null/empty
      */
     @Override
-    public String colorize(@Nullable String message) {
+    public @Nullable String colorize(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -71,7 +71,7 @@ public final class BasicStringColorizer implements StringColorizer {
      * @return the message with &amp; color codes, or the original if null/empty
      */
     @Override
-    public String toRaw(@Nullable String colorized) {
+    public @Nullable String toRaw(@Nullable String colorized) {
         if (colorized == null || colorized.isEmpty()) {
             return colorized;
         }
@@ -80,7 +80,7 @@ public final class BasicStringColorizer implements StringColorizer {
     }
 
     @Override
-    public String stripColors(@Nullable String message) {
+    public @Nullable String stripColors(@Nullable String message) {
         return ColorStrings.basicStrip(message);
     }
 
@@ -93,7 +93,7 @@ public final class BasicStringColorizer implements StringColorizer {
         final char[] charArray = message.toCharArray();
         for (int i = 0; i < charArray.length - 1; i++) {
             if (charArray[i] == from) {
-                char nextChar = charArray[i + 1];
+                final char nextChar = charArray[i + 1];
                 if (isColorCharacter(nextChar)) {
                     charArray[i] = to;
                     charArray[++i] = (char) (nextChar | 0x20);

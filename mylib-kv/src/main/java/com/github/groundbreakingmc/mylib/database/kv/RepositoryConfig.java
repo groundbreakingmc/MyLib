@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.kv;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Configuration for a {@link KVRepository}.
  *
@@ -40,6 +42,16 @@ public record RepositoryConfig(
     static final RepositoryConfig DEFAULT = new RepositoryConfig(false, 64, 0.20, 50L * 1024 * 1024);
     static final RepositoryConfig WITH_CACHE = new RepositoryConfig(true, 64, 0.20, 50L * 1024 * 1024);
 
+    /**
+     * Creates a configuration and checks its values.
+     *
+     * @param useCache     whether saved and loaded values stay in memory
+     * @param batchSize    the most write tasks handled in one loop of the writer
+     * @param compactRatio the share of dead space in the file that starts a compaction
+     * @param compactBytes the dead space in bytes that starts a compaction
+     * @throws IllegalArgumentException if {@code batchSize}, {@code compactRatio} or {@code compactBytes}
+     *                                  is out of its range
+     */
     public RepositoryConfig {
         if (batchSize < 1)
             throw new IllegalArgumentException("batchSize must be >= 1");
@@ -55,7 +67,7 @@ public record RepositoryConfig(
      *
      * @return default config
      */
-    public static RepositoryConfig defaults() {
+    public static @NotNull RepositoryConfig defaults() {
         return DEFAULT;
     }
 
@@ -64,7 +76,7 @@ public record RepositoryConfig(
      *
      * @return default config with cache
      */
-    public static RepositoryConfig withCache() {
+    public static @NotNull RepositoryConfig withCache() {
         return WITH_CACHE;
     }
 }

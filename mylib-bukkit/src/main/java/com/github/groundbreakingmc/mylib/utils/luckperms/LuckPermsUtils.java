@@ -168,7 +168,7 @@ public final class LuckPermsUtils {
      * @return the LuckPerms instance
      * @throws UnsupportedOperationException if the plugin is not enabled
      */
-    public LuckPerms getLuckPerms() {
+    public @NotNull LuckPerms getLuckPerms() {
         if (LUCK_PERMS == null) {
             setLuckPerms();
         }

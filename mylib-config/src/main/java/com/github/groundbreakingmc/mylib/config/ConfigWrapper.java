@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.config;
 
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Creates a {@link Config} or a subclass of it, usually as a constructor reference such as
@@ -19,5 +20,5 @@ public interface ConfigWrapper<C extends Config> {
      * @param location the file the values are in, for errors
      * @return the config
      */
-    C wrap(ConfigSource source, SerializerRegistry registry, ConfigLocation location);
+    @NotNull C wrap(@NotNull ConfigSource source, @NotNull SerializerRegistry registry, @NotNull ConfigLocation location);
 }

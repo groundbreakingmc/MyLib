@@ -2,6 +2,7 @@ package com.github.groundbreakingmc.mylib.utils.color;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Immutable RGB color representation with hex conversion utilities.
@@ -30,9 +31,8 @@ public final class Color {
      * @param hex hex string like "FF00AA" or "#FF00AA"
      * @return Color instance
      */
-    @NotNull
-    public static Color fromHex(@NotNull String hex) {
-        String cleaned = hex.startsWith("#") ? hex.substring(1) : hex;
+    public static @NotNull Color fromHex(@NotNull String hex) {
+        final String cleaned = hex.startsWith("#") ? hex.substring(1) : hex;
         return fromHex(Integer.parseInt(cleaned, 16));
     }
 
@@ -42,8 +42,7 @@ public final class Color {
      * @param hex packed hex value like 0xFF00AA
      * @return Color instance
      */
-    @NotNull
-    public static Color fromHex(int hex) {
+    public static @NotNull Color fromHex(int hex) {
         return new Color(hex, (hex >> 16) & BIT_MASK, (hex >> 8) & BIT_MASK, hex & BIT_MASK);
     }
 
@@ -55,8 +54,7 @@ public final class Color {
      * @param blue  blue component (0-255)
      * @return Color instance
      */
-    @NotNull
-    public static Color fromRGB(int red, int green, int blue) {
+    public static @NotNull Color fromRGB(int red, int green, int blue) {
         return new Color(ColorUtils.rgbToHex(red, green, blue), red, green, blue);
     }
 
@@ -66,8 +64,7 @@ public final class Color {
      * @param other color to mix with
      * @return new mixed Color
      */
-    @NotNull
-    public Color mix(@NotNull Color other) {
+    public @NotNull Color mix(@NotNull Color other) {
         return ColorUtils.mixColors(new Color[]{this, other});
     }
 
@@ -78,12 +75,11 @@ public final class Color {
      * @param factor interpolation factor (0.0 = this color, 1.0 = target)
      * @return interpolated Color
      */
-    @NotNull
-    public Color lerp(@NotNull Color target, float factor) {
-        float clampedFactor = Math.max(0f, Math.min(1f, factor));
-        int r = (int) (this.red + (target.red - this.red) * clampedFactor);
-        int g = (int) (this.green + (target.green - this.green) * clampedFactor);
-        int b = (int) (this.blue + (target.blue - this.blue) * clampedFactor);
+    public @NotNull Color lerp(@NotNull Color target, float factor) {
+        final float clampedFactor = Math.max(0f, Math.min(1f, factor));
+        final int r = (int) (this.red + (target.red - this.red) * clampedFactor);
+        final int g = (int) (this.green + (target.green - this.green) * clampedFactor);
+        final int b = (int) (this.blue + (target.blue - this.blue) * clampedFactor);
         return fromRGB(r, g, b);
     }
 
@@ -93,9 +89,8 @@ public final class Color {
      * @param factor darkening factor (0.0-1.0, where 0.5 = 50% darker)
      * @return darker Color
      */
-    @NotNull
-    public Color darken(float factor) {
-        float multiplier = 1f - Math.max(0f, Math.min(1f, factor));
+    public @NotNull Color darken(float factor) {
+        final float multiplier = 1f - Math.max(0f, Math.min(1f, factor));
         return fromRGB((int) (this.red * multiplier), (int) (this.green * multiplier), (int) (this.blue * multiplier));
     }
 
@@ -105,12 +100,11 @@ public final class Color {
      * @param factor lightening factor (0.0-1.0, where 0.5 = 50% lighter)
      * @return lighter Color
      */
-    @NotNull
-    public Color lighten(float factor) {
-        float clampedFactor = Math.max(0f, Math.min(1f, factor));
-        int r = (int) (this.red + (255 - this.red) * clampedFactor);
-        int g = (int) (this.green + (255 - this.green) * clampedFactor);
-        int b = (int) (this.blue + (255 - this.blue) * clampedFactor);
+    public @NotNull Color lighten(float factor) {
+        final float clampedFactor = Math.max(0f, Math.min(1f, factor));
+        final int r = (int) (this.red + (255 - this.red) * clampedFactor);
+        final int g = (int) (this.green + (255 - this.green) * clampedFactor);
+        final int b = (int) (this.blue + (255 - this.blue) * clampedFactor);
         return fromRGB(r, g, b);
     }
 
@@ -119,8 +113,7 @@ public final class Color {
      *
      * @return hex string like "FF00AA"
      */
-    @NotNull
-    public String toHexString() {
+    public @NotNull String toHexString() {
         return ColorUtils.rgbToHexString(this.red, this.green, this.blue);
     }
 
@@ -129,13 +122,12 @@ public final class Color {
      *
      * @return hex string like "#FF00AA"
      */
-    @NotNull
-    public String toHexStringWithPrefix() {
+    public @NotNull String toHexStringWithPrefix() {
         return "#" + this.toHexString();
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) return true;
         if (!(o instanceof Color color)) return false;
         return this.hex == color.hex;
@@ -147,7 +139,7 @@ public final class Color {
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return "Color{#" + toHexString() + " rgb(" + this.red + "," + this.green + "," + this.blue + ")}";
     }
 }

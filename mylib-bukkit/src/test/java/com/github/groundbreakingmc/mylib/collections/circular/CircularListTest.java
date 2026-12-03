@@ -46,7 +46,7 @@ class CircularListTest {
         this.list.add("B");
         this.list.add("C");
 
-        String old = this.list.set(1, "X");
+        final String old = this.list.set(1, "X");
         assertEquals("B", old);
         assertEquals("X", this.list.get(1));
     }
@@ -58,7 +58,7 @@ class CircularListTest {
         this.list.add("B");
         this.list.add("C");
 
-        String removed = this.list.remove(1);
+        final String removed = this.list.remove(1);
         assertEquals("B", removed);
         assertEquals(2, this.list.size());
         assertEquals("A", this.list.get(0));
@@ -92,7 +92,7 @@ class CircularListTest {
     @Test
     @DisplayName("Create list with initial capacity")
     void testConstructorWithCapacity() {
-        CircularList<Integer> list = new CircularList<>(5);
+        final CircularList<Integer> list = new CircularList<>(5);
         assertEquals(0, list.size());
 
         for (int i = 0; i < 10; i++) {
@@ -112,7 +112,7 @@ class CircularListTest {
     @Test
     @DisplayName("Overwrite oldest element when maxSize is reached")
     void testCircularBehaviorBasic() {
-        CircularList<Integer> list = new CircularList<>(3, 3);
+        final CircularList<Integer> list = new CircularList<>(3, 3);
 
         list.add(1);
         list.add(2);
@@ -132,7 +132,7 @@ class CircularListTest {
     @Test
     @DisplayName("Handle multiple rotations in circular mode")
     void testCircularBehaviorMultipleRotations() {
-        CircularList<Integer> list = new CircularList<>(3, 3);
+        final CircularList<Integer> list = new CircularList<>(3, 3);
 
         for (int i = 0; i < 10; i++) {
             list.add(i);
@@ -145,7 +145,7 @@ class CircularListTest {
     @Test
     @DisplayName("Support remove operations in circular mode")
     void testCircularBehaviorWithRemove() {
-        CircularList<Integer> list = new CircularList<>(3, 5);
+        final CircularList<Integer> list = new CircularList<>(3, 5);
 
         list.add(1);
         list.add(2);
@@ -205,7 +205,7 @@ class CircularListTest {
     @Test
     @DisplayName("Allow insertion at index when maxSize is reached")
     void testAddByIndexInCircularMode() {
-        CircularList<Integer> list = new CircularList<>(3, 3);
+        final CircularList<Integer> list = new CircularList<>(3, 3);
         list.add(1);
         list.add(2);
         list.add(3);
@@ -300,7 +300,7 @@ class CircularListTest {
         this.list.add("B");
         this.list.add("C");
 
-        Object[] array = this.list.toArray();
+        final Object[] array = this.list.toArray();
         assertArrayEquals(new Object[]{"A", "B", "C"}, array);
     }
 
@@ -311,11 +311,11 @@ class CircularListTest {
         this.list.add("B");
         this.list.add("C");
 
-        String[] array = this.list.toArray(new String[0]);
+        final String[] array = this.list.toArray(new String[0]);
         assertArrayEquals(new String[]{"A", "B", "C"}, array);
 
-        String[] largeArray = new String[5];
-        String[] result = this.list.toArray(largeArray);
+        final String[] largeArray = new String[5];
+        final String[] result = this.list.toArray(largeArray);
         assertSame(largeArray, result);
         assertEquals("A", result[0]);
         assertEquals("B", result[1]);
@@ -326,14 +326,14 @@ class CircularListTest {
     @Test
     @DisplayName("Convert to array after circular wrap")
     void testToArrayAfterCircularWrap() {
-        CircularList<Integer> list = new CircularList<>(3, 3);
+        final CircularList<Integer> list = new CircularList<>(3, 3);
         list.add(1);
         list.add(2);
         list.add(3);
         list.add(4);
         list.add(5);
 
-        Object[] array = list.toArray();
+        final Object[] array = list.toArray();
         assertArrayEquals(new Object[]{3, 4, 5}, array);
     }
 
@@ -373,7 +373,7 @@ class CircularListTest {
     @Test
     @DisplayName("Automatically grow beyond initial capacity")
     void testGrowBeyondInitialCapacity() {
-        CircularList<Integer> list = new CircularList<>(2);
+        final CircularList<Integer> list = new CircularList<>(2);
 
         for (int i = 0; i < 20; i++) {
             list.add(i);
@@ -388,7 +388,7 @@ class CircularListTest {
     @Test
     @DisplayName("Perform mixed add, insert, and remove operations")
     void testMixedOperations() {
-        CircularList<Integer> list = new CircularList<>(3, 5);
+        final CircularList<Integer> list = new CircularList<>(3, 5);
 
         list.add(1);
         list.add(2);
@@ -490,7 +490,7 @@ class CircularListTest {
         this.list.add("C");
 
         final StringBuilder sb = new StringBuilder();
-        for (String s : this.list) {
+        for (final String s : this.list) {
             sb.append(s);
         }
 
@@ -508,7 +508,7 @@ class CircularListTest {
         list.add(4);
         list.add(5);
 
-        Iterator<Integer> it = list.iterator();
+        final Iterator<Integer> it = list.iterator();
 
         assertTrue(it.hasNext());
         assertEquals(3, it.next());

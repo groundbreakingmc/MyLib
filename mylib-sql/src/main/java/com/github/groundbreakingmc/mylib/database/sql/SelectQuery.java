@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.sql;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -32,22 +33,33 @@ public final class SelectQuery implements Query {
 
     /**
      * Execute query and return all results
+     *
+     * @param mapper turns a row into a value
+     * @param params the parameters, in the order of the {@code ?}
+     * @return the values, in the order of the rows
      */
-    public <T> List<T> fetch(@NotNull Database.ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
+    public <T> @NotNull List<T> fetch(@NotNull Database.ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
         Query.validateParameters(this.parameterCount, params);
         return this.database.query(this.sql, mapper, params);
     }
 
     /**
      * Execute query and return first result or null
+     *
+     * @param mapper turns a row into a value
+     * @param params the parameters, in the order of the {@code ?}
+     * @return the value, or {@code null} if there are no rows
      */
-    public <T> T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
+    public <T> @Nullable T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper, @NotNull Object... params) throws SQLException {
         Query.validateParameters(this.parameterCount, params);
         return this.database.queryFirst(this.sql, mapper, params);
     }
 
     /**
      * Execute a query and check if results exist
+     *
+     * @param params the parameters, in the order of the {@code ?}
+     * @return {@code true} if there is a row
      */
     public boolean exists(@NotNull Object... params) throws SQLException {
         Query.validateParameters(this.parameterCount, params);
@@ -56,6 +68,9 @@ public final class SelectQuery implements Query {
 
     /**
      * Execute query and count results
+     *
+     * @param params the parameters, in the order of the {@code ?}
+     * @return the number of rows
      */
     public long count(@NotNull Object... params) throws SQLException {
         Query.validateParameters(this.parameterCount, params);

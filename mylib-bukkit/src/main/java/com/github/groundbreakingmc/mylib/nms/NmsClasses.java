@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.nms;
 
 import com.github.groundbreakingmc.mylib.reflect.JavaInvoker;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
 
@@ -28,37 +29,79 @@ public final class NmsClasses {
     private NmsClasses() {
     }
 
-    public static Class<?> entity() {
+    /**
+     * Returns the NMS entity class, {@code Entity}. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> entity() {
         if (entity == null) entity = requireNms("world.entity.Entity", "Entity");
         return entity;
     }
 
-    public static Class<?> entityPlayer() {
+    /**
+     * Returns the NMS server player class, {@code ServerPlayer}, {@code EntityPlayer} before Mojang mappings. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> entityPlayer() {
         if (entityPlayer == null) entityPlayer = requireNms("server.level.ServerPlayer", "EntityPlayer");
         return entityPlayer;
     }
 
-    public static Class<?> serverLevel() {
+    /**
+     * Returns the NMS server world class, {@code ServerLevel}, {@code WorldServer} before Mojang mappings. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> serverLevel() {
         if (serverLevel == null) serverLevel = requireNms("server.level.ServerLevel", "WorldServer");
         return serverLevel;
     }
 
-    public static Class<?> minecraftServer() {
+    /**
+     * Returns the NMS server class, {@code MinecraftServer}. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> minecraftServer() {
         if (minecraftServer == null) minecraftServer = requireNms("server.MinecraftServer", "MinecraftServer");
         return minecraftServer;
     }
 
-    public static Class<?> craftEntity() {
+    /**
+     * Returns the CraftBukkit class {@code CraftEntity}. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> craftEntity() {
         if (craftEntity == null) craftEntity = requireObc("entity.CraftEntity");
         return craftEntity;
     }
 
-    public static Class<?> craftPlayer() {
+    /**
+     * Returns the CraftBukkit class {@code CraftPlayer}. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> craftPlayer() {
         if (craftPlayer == null) craftPlayer = requireObc("entity.CraftPlayer");
         return craftPlayer;
     }
 
-    public static Class<?> craftWorld() {
+    /**
+     * Returns the CraftBukkit class {@code CraftWorld}. Found on the first call.
+     *
+     * @return the class
+     * @throws IllegalStateException if the class is not found
+     */
+    public static @NotNull Class<?> craftWorld() {
         if (craftWorld == null) craftWorld = requireObc("CraftWorld");
         return craftWorld;
     }
@@ -66,9 +109,12 @@ public final class NmsClasses {
     // ─── Common operations ────────────────────────────────────────────────────
 
     /**
-     * CraftEntity/CraftPlayer → NMS Entity handle
+     * Returns the NMS entity behind a CraftBukkit entity.
+     *
+     * @param craftEntity the CraftBukkit entity, such as a {@code CraftPlayer}
+     * @return the NMS entity
      */
-    public static Object getHandle(Object craftEntity) {
+    public static @NotNull Object getHandle(@NotNull Object craftEntity) {
         if (getEntityHandle == null) {
             getEntityHandle = JavaInvoker
                     .virtual(craftEntity(), "getHandle", entity())
@@ -78,22 +124,25 @@ public final class NmsClasses {
     }
 
     /**
-     * Convenience overload for Bukkit API entity
+     * Returns the NMS entity behind a Bukkit entity.
+     *
+     * @param entity the Bukkit entity
+     * @return the NMS entity
      */
-    public static Object getHandle(org.bukkit.entity.Entity entity) {
+    public static @NotNull Object getHandle(@NotNull org.bukkit.entity.Entity entity) {
         return getHandle((Object) entity);
     }
 
     // ─── Internal ─────────────────────────────────────────────────────────────
 
     private static Class<?> requireNms(String modern, String legacy) {
-        Class<?> c = NmsUtils.nmsClass(modern, legacy);
+        final Class<?> c = NmsUtils.nmsClass(modern, legacy);
         if (c == null) throw new IllegalStateException("NMS class not found: " + modern + " / " + legacy);
         return c;
     }
 
     private static Class<?> requireObc(String name) {
-        Class<?> c = NmsUtils.obcClass(name);
+        final Class<?> c = NmsUtils.obcClass(name);
         if (c == null) throw new IllegalStateException("OBC class not found: " + name);
         return c;
     }

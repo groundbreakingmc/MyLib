@@ -8,6 +8,10 @@ import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntSupplier;
 
+/**
+ * Takes entity ids from the server's own counter, so that ids of packet-only entities never clash
+ * with real ones.
+ */
 public final class EntityCounterUtils {
 
     private static final IntSupplier NEXT_ID;
@@ -16,6 +20,11 @@ public final class EntityCounterUtils {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * Takes the next entity id.
+     *
+     * @return the id
+     */
     public static int nextId() {
         return NEXT_ID.getAsInt();
     }

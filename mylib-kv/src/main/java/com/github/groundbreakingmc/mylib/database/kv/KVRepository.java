@@ -12,7 +12,7 @@ import java.util.function.Function;
  *
  * <p>Obtain an instance via {@link #builder()}:
  * <pre>{@code
- * Repository<UUID, Player> players = Repository.<UUID, Player>builder()
+ * KVRepository<UUID, Player> players = KVRepository.<UUID, Player>builder()
  *     .path(Path.of("players.db"))
  *     .keyEncoder(uuid -> encodeUuid(uuid), bytes -> decodeUuid(bytes))
  *     .valueEncoder(PlayerEncoder.INSTANCE)
@@ -55,7 +55,7 @@ public interface KVRepository<K, V> {
      * @param <V> value type
      * @return a fresh builder
      */
-    static <K, V> Builder<K, V> builder() {
+    static <K, V> @NotNull Builder<K, V> builder() {
         return new DiskRepository.Builder<>();
     }
 
@@ -95,7 +95,7 @@ public interface KVRepository<K, V> {
      * @throws IllegalStateException       if the repository is closed
      * @throws java.io.UncheckedIOException if the record can't be read or doesn't match its checksum
      */
-    Optional<V> load(@NotNull K key);
+    @NotNull Optional<V> load(@NotNull K key);
 
     /**
      * Removes the value for the given key from the in-memory cache without
@@ -120,7 +120,7 @@ public interface KVRepository<K, V> {
      *         exceptionally if the writer stops before that
      * @throws IllegalStateException if the repository is closed or its writer has stopped
      */
-    CompletableFuture<Void> flush();
+    @NotNull CompletableFuture<Void> flush();
 
     /**
      * Flushes all pending writes, syncs them to the disk and closes the underlying file.
@@ -147,7 +147,7 @@ public interface KVRepository<K, V> {
          * @param path path to the data file, not null
          * @return this builder
          */
-        Builder<K, V> path(@NotNull Path path);
+        @NotNull Builder<K, V> path(@NotNull Path path);
 
         /**
          * Sets the encoder used to serialize and deserialize keys.
@@ -155,7 +155,7 @@ public interface KVRepository<K, V> {
          * @param encoder key encoder, not null
          * @return this builder
          */
-        Builder<K, V> keyEncoder(@NotNull KeyValueEncoder<K> encoder);
+        @NotNull Builder<K, V> keyEncoder(@NotNull KeyValueEncoder<K> encoder);
 
         /**
          * Sets the key encoder using separate encode and decode functions.
@@ -164,7 +164,7 @@ public interface KVRepository<K, V> {
          * @param decode function that converts bytes back to a key, not null
          * @return this builder
          */
-        default Builder<K, V> keyEncoder(
+        default @NotNull Builder<K, V> keyEncoder(
                 @NotNull Function<K, byte[]> encode,
                 @NotNull Function<byte[], K> decode) {
             return keyEncoder(new KeyValueEncoder<>() {
@@ -184,7 +184,7 @@ public interface KVRepository<K, V> {
          * @param encoder value encoder, not null
          * @return this builder
          */
-        Builder<K, V> valueEncoder(@NotNull KeyValueEncoder<V> encoder);
+        @NotNull Builder<K, V> valueEncoder(@NotNull KeyValueEncoder<V> encoder);
 
         /**
          * Sets the value encoder using separate encode and decode functions.
@@ -193,7 +193,7 @@ public interface KVRepository<K, V> {
          * @param decode function that converts bytes back to a value, not null
          * @return this builder
          */
-        default Builder<K, V> valueEncoder(
+        default @NotNull Builder<K, V> valueEncoder(
                 @NotNull Function<V, byte[]> encode,
                 @NotNull Function<byte[], V> decode) {
             return valueEncoder(new KeyValueEncoder<>() {
@@ -214,7 +214,7 @@ public interface KVRepository<K, V> {
          * @param config configuration, not null
          * @return this builder
          */
-        Builder<K, V> config(@NotNull RepositoryConfig config);
+        @NotNull Builder<K, V> config(@NotNull RepositoryConfig config);
 
         /**
          * Builds and returns the repository.
@@ -225,6 +225,6 @@ public interface KVRepository<K, V> {
          *                               or has a format version newer than this library reads
          * @throws RuntimeException      if the file cannot be opened or read
          */
-        KVRepository<K, V> build();
+        @NotNull KVRepository<K, V> build();
     }
 }

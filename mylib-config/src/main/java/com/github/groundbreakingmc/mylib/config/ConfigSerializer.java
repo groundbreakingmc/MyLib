@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.config;
 
 import com.github.groundbreakingmc.mylib.config.exception.SerializerTypeMismatchException;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -23,5 +24,13 @@ import org.jetbrains.annotations.Nullable;
 @FunctionalInterface
 public interface ConfigSerializer<T> {
 
-    @Nullable T deserialize(Object value, String path);
+    /**
+     * Turns a raw config value into an object.
+     *
+     * @param value the raw value: a string, number, boolean, map or list
+     * @param path  where the value is, for errors
+     * @return the object, or {@code null} if the value names nothing
+     * @throws SerializerTypeMismatchException if the value has a type the serializer cannot read
+     */
+    @Nullable T deserialize(@NotNull Object value, @NotNull String path);
 }

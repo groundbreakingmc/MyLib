@@ -5,9 +5,14 @@ import com.github.groundbreakingmc.mylib.logger.console.adapter.LoggerAdapter;
 import com.github.groundbreakingmc.mylib.logger.console.adapter.impl.JulAdapter;
 import com.github.groundbreakingmc.mylib.logger.console.adapter.impl.Slf4JAdapter;
 import com.github.groundbreakingmc.mylib.logger.console.colorizer.AnsiColorTranslator;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
+/**
+ * A logger for both {@code java.util.logging} and SLF4J that writes through the platform logger and
+ * turns color codes into ANSI colors.
+ */
 public class Logger extends java.util.logging.Logger implements org.slf4j.Logger {
 
     private final LoggerAdapter adapter;
@@ -21,11 +26,22 @@ public class Logger extends java.util.logging.Logger implements org.slf4j.Logger
     // PUBLIC API (SIMPLIFIED)
     // ============================================
 
-    public void trace(String msg) {
+    /**
+     * Logs a message at the trace level.
+     *
+     * @param msg the message, with color codes
+     */
+    public void trace(@NotNull String msg) {
         this.adapter.trace(AnsiColorTranslator.translate(msg));
     }
 
-    public void trace(String format, Object... args) {
+    /**
+     * Logs a message at the trace level.
+     *
+     * @param format the {@link String#format} pattern, with color codes
+     * @param args   the arguments of the pattern
+     */
+    public void trace(@NotNull String format, @NotNull Object... args) {
         this.adapter.trace(AnsiColorTranslator.translate(
                 String.format(format, args)
         ));
@@ -181,7 +197,7 @@ public class Logger extends java.util.logging.Logger implements org.slf4j.Logger
      * @param julLogger the logger to write to
      * @return the wrapper
      */
-    public static Logger create(java.util.logging.Logger julLogger) {
+    public static @NotNull Logger create(@NotNull java.util.logging.Logger julLogger) {
         return new Logger(
                 julLogger.getName(),
                 new JulAdapter(julLogger)
@@ -196,7 +212,7 @@ public class Logger extends java.util.logging.Logger implements org.slf4j.Logger
      * @param slf4jLogger the logger to write to
      * @return the wrapper
      */
-    public static Logger create(org.slf4j.Logger slf4jLogger) {
+    public static @NotNull Logger create(@NotNull org.slf4j.Logger slf4jLogger) {
         return new Logger(
                 slf4jLogger.getName(),
                 new Slf4JAdapter(slf4jLogger)

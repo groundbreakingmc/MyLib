@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.server.version;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Enum of all major Minecraft server versions in ascending order.
  * Ordinal values are used for comparisons.
@@ -74,15 +76,17 @@ public enum ServerVersion {
     /**
      * Returns the human-readable version string (e.g. {@code "1.20.4"}).
      *
+     * @return the version string, {@code "unknown"} for {@link #UNKNOWN}
      * @since 1.0.0
      */
-    public String versionString() {
+    public @NotNull String versionString() {
         return this.versionString;
     }
 
     /**
      * Returns the minor version component (e.g. {@code 20} for {@code "1.20.4"}).
      *
+     * @return the minor version, or {@code 0} if the version string has none
      * @since 1.0.0
      */
     public int minor() {
@@ -92,6 +96,7 @@ public enum ServerVersion {
     /**
      * Returns the patch version component (e.g. {@code 4} for {@code "1.20.4"}).
      *
+     * @return the patch version, or {@code 0} if the version string has none
      * @since 1.0.0
      */
     public int patch() {
@@ -103,54 +108,66 @@ public enum ServerVersion {
      * Used for pre-1.17 package path construction. Returns {@code "UNKNOWN"} for
      * the {@link #UNKNOWN} constant.
      *
+     * @return the NMS package version string
      * @since 1.0.0
      */
-    public String nmsVersion() {
+    public @NotNull String nmsVersion() {
         return this.nmsVersionString;
     }
 
     /**
      * Returns {@code true} if this version is strictly higher than {@code other}.
      *
+     * @param other the version to compare with
+     * @return whether this version is strictly higher than {@code other}
      * @since 1.0.0
      */
-    public boolean isHigher(ServerVersion other) {
+    public boolean isHigher(@NotNull ServerVersion other) {
         return this.ordinal() > other.ordinal();
     }
 
     /**
      * Returns {@code true} if this version is strictly lower than {@code other}.
      *
+     * @param other the version to compare with
+     * @return whether this version is strictly lower than {@code other}
      * @since 1.0.0
      */
-    public boolean isLower(ServerVersion other) {
+    public boolean isLower(@NotNull ServerVersion other) {
         return this.ordinal() < other.ordinal();
     }
 
     /**
      * Returns {@code true} if this version is higher than or equal to {@code other}.
      *
+     * @param other the version to compare with
+     * @return whether this version is higher than or equal to {@code other}
      * @since 1.0.0
      */
-    public boolean isHigherOrEqual(ServerVersion other) {
+    public boolean isHigherOrEqual(@NotNull ServerVersion other) {
         return this.ordinal() >= other.ordinal();
     }
 
     /**
      * Returns {@code true} if this version is lower than or equal to {@code other}.
      *
+     * @param other the version to compare with
+     * @return whether this version is lower than or equal to {@code other}
      * @since 1.0.0
      */
-    public boolean isLowerOrEqual(ServerVersion other) {
+    public boolean isLowerOrEqual(@NotNull ServerVersion other) {
         return this.ordinal() <= other.ordinal();
     }
 
     /**
      * Returns {@code true} if this version falls within [{@code min}, {@code max}] inclusive.
      *
+     * @param min the lowest allowed version
+     * @param max the highest allowed version
+     * @return whether this version is between {@code min} and {@code max}
      * @since 1.0.0
      */
-    public boolean isBetween(ServerVersion min, ServerVersion max) {
+    public boolean isBetween(@NotNull ServerVersion min, @NotNull ServerVersion max) {
         final int ord = this.ordinal();
         return ord >= min.ordinal() && ord <= max.ordinal();
     }
@@ -158,6 +175,7 @@ public enum ServerVersion {
     /**
      * Returns {@code true} if this is a modern version (1.13+).
      *
+     * @return whether this version is 1.13 or higher
      * @since 1.0.0
      */
     public boolean isModern() {
@@ -167,6 +185,7 @@ public enum ServerVersion {
     /**
      * Returns {@code true} if this is a legacy version (pre-1.13).
      *
+     * @return whether this version is lower than 1.13
      * @since 1.0.0
      */
     public boolean isLegacy() {

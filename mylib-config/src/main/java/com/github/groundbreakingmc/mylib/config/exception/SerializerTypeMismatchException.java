@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.config.exception;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Thrown when a {@link com.github.groundbreakingmc.mylib.config.ConfigSerializer}
  * receives a value whose runtime type does not match the expected type.
@@ -13,7 +15,14 @@ public final class SerializerTypeMismatchException extends RuntimeException {
     private final Class<?> expectedType;
     private final Class<?> actualType;
 
-    public SerializerTypeMismatchException(String path, Class<?> expectedType, Class<?> actualType) {
+    /**
+     * Creates the exception.
+     *
+     * @param path         where the value is
+     * @param expectedType the type the serializer expects
+     * @param actualType   the type of the value
+     */
+    public SerializerTypeMismatchException(@NotNull String path, @NotNull Class<?> expectedType, @NotNull Class<?> actualType) {
         super("Type mismatch at path '" + path + "': "
                 + "expected " + expectedType.getSimpleName()
                 + ", got " + actualType.getSimpleName());
@@ -22,15 +31,30 @@ public final class SerializerTypeMismatchException extends RuntimeException {
         this.actualType = actualType;
     }
 
-    public String getPath() {
+    /**
+     * Returns where the value is.
+     *
+     * @return the path
+     */
+    public @NotNull String getPath() {
         return path;
     }
 
-    public Class<?> getExpectedType() {
+    /**
+     * Returns the type the serializer expects.
+     *
+     * @return the type
+     */
+    public @NotNull Class<?> getExpectedType() {
         return expectedType;
     }
 
-    public Class<?> getActualType() {
+    /**
+     * Returns the type of the value.
+     *
+     * @return the type
+     */
+    public @NotNull Class<?> getActualType() {
         return actualType;
     }
 }

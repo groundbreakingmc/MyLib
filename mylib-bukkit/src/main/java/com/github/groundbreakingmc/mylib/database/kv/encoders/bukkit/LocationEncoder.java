@@ -5,17 +5,24 @@ import com.github.groundbreakingmc.mylib.database.kv.encoders.UUIDEncoder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.*;
 
+/**
+ * Stores a location as its world UUID, coordinates, yaw and pitch.
+ *
+ * <p>Decoding returns {@code null} if the world is not loaded.
+ */
 public final class LocationEncoder implements KeyValueEncoder<Location> {
 
     private final UUIDEncoder uuidEncoder = new UUIDEncoder();
 
     @Override
-    public byte[] encode(Location location) {
+    public byte @NotNull [] encode(@NotNull Location location) {
         final byte[] result = new byte[16 + 8 + 8 + 8 + 4 + 4]; // UUID + x + y + z + yaw + pitch
 
         int offset = 0;
@@ -42,7 +49,7 @@ public final class LocationEncoder implements KeyValueEncoder<Location> {
     }
 
     @Override
-    public Location decode(byte[] data) {
+    public @Nullable Location decode(byte @NotNull [] data) {
         int offset = 0;
 
         // decode world UUID

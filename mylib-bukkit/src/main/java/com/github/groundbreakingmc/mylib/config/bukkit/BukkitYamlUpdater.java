@@ -62,7 +62,7 @@ public final class BukkitYamlUpdater implements ConfigUpdater {
         try (final Reader reader = new InputStreamReader(defaults, StandardCharsets.UTF_8)) {
             user.load(file);
             base.load(reader);
-        } catch (InvalidConfigurationException e) {
+        } catch (final InvalidConfigurationException e) {
             throw new IOException("Not valid YAML: " + e.getMessage(), e);
         }
 

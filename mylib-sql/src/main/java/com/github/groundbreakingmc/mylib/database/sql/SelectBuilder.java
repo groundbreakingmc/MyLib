@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.sql;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -20,7 +21,14 @@ import java.util.List;
 @SuppressWarnings("unused")
 public class SelectBuilder {
 
-    public static SelectStep select(@NotNull Database database, @NotNull String... columns) {
+    /**
+     * Starts a SELECT query.
+     *
+     * @param database the database to run it on
+     * @param columns  the columns to select; none selects {@code *}
+     * @return the step that takes the table
+     */
+    public static @NotNull SelectStep select(@NotNull Database database, @NotNull String... columns) {
         return new Builder(database, columns);
     }
 
@@ -33,7 +41,13 @@ public class SelectBuilder {
      */
     public interface SelectStep {
 
-        FromStep from(@NotNull String table);
+        /**
+         * Sets the table to select from.
+         *
+         * @param table the table name
+         * @return the next step
+         */
+        @NotNull FromStep from(@NotNull String table);
     }
 
     /**
@@ -41,11 +55,32 @@ public class SelectBuilder {
      */
     public interface FromStep extends WhereStep, ExecuteStep {
 
-        FromStep innerJoin(@NotNull String table, @NotNull String condition);
+        /**
+         * Adds an {@code INNER JOIN}.
+         *
+         * @param table     the joined table
+         * @param condition the {@code ON} condition
+         * @return this step
+         */
+        @NotNull FromStep innerJoin(@NotNull String table, @NotNull String condition);
 
-        FromStep leftJoin(@NotNull String table, @NotNull String condition);
+        /**
+         * Adds a {@code LEFT JOIN}.
+         *
+         * @param table     the joined table
+         * @param condition the {@code ON} condition
+         * @return this step
+         */
+        @NotNull FromStep leftJoin(@NotNull String table, @NotNull String condition);
 
-        FromStep rightJoin(@NotNull String table, @NotNull String condition);
+        /**
+         * Adds a {@code RIGHT JOIN}.
+         *
+         * @param table     the joined table
+         * @param condition the {@code ON} condition
+         * @return this step
+         */
+        @NotNull FromStep rightJoin(@NotNull String table, @NotNull String condition);
     }
 
     /**
@@ -53,13 +88,39 @@ public class SelectBuilder {
      */
     public interface WhereStep extends GroupByStep {
 
-        ConditionStep where(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds the first condition.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep where(@NotNull String condition, @NotNull Object... params);
 
-        ConditionStep whereIn(@NotNull String column, @NotNull Collection<?> values);
+        /**
+         * Adds the first condition: the column is one of the values. No values match no rows.
+         *
+         * @param column the column
+         * @param values the values
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep whereIn(@NotNull String column, @NotNull Collection<?> values);
 
-        ConditionStep whereNull(@NotNull String column);
+        /**
+         * Adds the first condition: the column is {@code NULL}.
+         *
+         * @param column the column
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep whereNull(@NotNull String column);
 
-        ConditionStep whereNotNull(@NotNull String column);
+        /**
+         * Adds the first condition: the column is not {@code NULL}.
+         *
+         * @param column the column
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep whereNotNull(@NotNull String column);
     }
 
     /**
@@ -67,15 +128,49 @@ public class SelectBuilder {
      */
     public interface ConditionStep extends GroupByStep {
 
-        ConditionStep and(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds a condition joined with {@code AND}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep and(@NotNull String condition, @NotNull Object... params);
 
-        ConditionStep andIn(@NotNull String column, @NotNull Collection<?> values);
+        /**
+         * Adds a condition joined with {@code AND}: the column is one of the values. No values match no rows.
+         *
+         * @param column the column
+         * @param values the values
+         * @return this step
+         */
+        @NotNull ConditionStep andIn(@NotNull String column, @NotNull Collection<?> values);
 
-        ConditionStep andNull(@NotNull String column);
+        /**
+         * Adds a condition joined with {@code AND}: the column is {@code NULL}.
+         *
+         * @param column the column
+         * @return this step
+         */
+        @NotNull ConditionStep andNull(@NotNull String column);
 
-        ConditionStep andNotNull(@NotNull String column);
+        /**
+         * Adds a condition joined with {@code AND}: the column is not {@code NULL}.
+         *
+         * @param column the column
+         * @return this step
+         */
+        @NotNull ConditionStep andNotNull(@NotNull String column);
 
-        ConditionStep or(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Joins a condition with {@code OR} to the condition added last, in parentheses:
+         * {@code a AND (b OR c)}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep or(@NotNull String condition, @NotNull Object... params);
     }
 
     /**
@@ -83,7 +178,13 @@ public class SelectBuilder {
      */
     public interface GroupByStep extends OrderByStep {
 
-        HavingStep groupBy(@NotNull String... columns);
+        /**
+         * Adds {@code GROUP BY}.
+         *
+         * @param columns the columns to group by
+         * @return the step that takes {@code HAVING}
+         */
+        @NotNull HavingStep groupBy(@NotNull String... columns);
     }
 
     /**
@@ -91,7 +192,13 @@ public class SelectBuilder {
      */
     public interface HavingStep extends OrderByStep {
 
-        OrderByStep having(@NotNull String condition);
+        /**
+         * Adds {@code HAVING}.
+         *
+         * @param condition the condition on the groups
+         * @return the step that takes {@code ORDER BY}
+         */
+        @NotNull OrderByStep having(@NotNull String condition);
     }
 
     /**
@@ -99,11 +206,29 @@ public class SelectBuilder {
      */
     public interface OrderByStep extends LimitStep {
 
-        LimitStep orderBy(@NotNull String expression);
+        /**
+         * Adds {@code ORDER BY} with any expression.
+         *
+         * @param expression the expression, such as {@code score DESC, name}
+         * @return the step that takes {@code LIMIT}
+         */
+        @NotNull LimitStep orderBy(@NotNull String expression);
 
-        LimitStep asc(@NotNull String column);
+        /**
+         * Orders by a column, ascending.
+         *
+         * @param column the column
+         * @return the step that takes {@code LIMIT}
+         */
+        @NotNull LimitStep asc(@NotNull String column);
 
-        LimitStep desc(@NotNull String column);
+        /**
+         * Orders by a column, descending.
+         *
+         * @param column the column
+         * @return the step that takes {@code LIMIT}
+         */
+        @NotNull LimitStep desc(@NotNull String column);
     }
 
     /**
@@ -111,7 +236,13 @@ public class SelectBuilder {
      */
     public interface LimitStep extends ExecuteStep {
 
-        OffsetStep limit(int limit);
+        /**
+         * Adds {@code LIMIT}.
+         *
+         * @param limit the most rows to return
+         * @return the step that takes {@code OFFSET}
+         */
+        @NotNull OffsetStep limit(int limit);
     }
 
     /**
@@ -119,7 +250,13 @@ public class SelectBuilder {
      */
     public interface OffsetStep extends ExecuteStep {
 
-        ExecuteStep offset(int offset);
+        /**
+         * Adds {@code OFFSET}.
+         *
+         * @param offset the number of rows to skip
+         * @return the final step
+         */
+        @NotNull ExecuteStep offset(int offset);
     }
 
     /**
@@ -127,32 +264,56 @@ public class SelectBuilder {
      */
     public interface ExecuteStep {
 
-        <T> List<T> fetch(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException;
-
         /**
-         * Execute immediately and return first result or null
+         * Runs the query and maps every row.
+         *
+         * @param mapper turns a row into a value
+         * @param <T>    the value type
+         * @return the values, in the order of the rows
+         * @throws SQLException if the query fails
          */
-        <T> T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException;
+        <T> @NotNull List<T> fetch(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException;
 
         /**
-         * Execute immediately and check if results exist
+         * Runs the query and maps the first row.
+         *
+         * @param mapper turns a row into a value
+         * @param <T>    the value type
+         * @return the value, or {@code null} if there are no rows
+         * @throws SQLException if the query fails
+         */
+        <T> @Nullable T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException;
+
+        /**
+         * Runs the query and checks whether it returns any row.
+         *
+         * @return {@code true} if there is a row
+         * @throws SQLException if the query fails
          */
         boolean exists() throws SQLException;
 
         /**
-         * Execute immediately and count results
+         * Counts the rows that match the table, joins and conditions. Grouping, order, limit and offset
+         * are ignored.
+         *
+         * @return the number of rows
+         * @throws SQLException if the query fails
          */
         long count() throws SQLException;
 
         /**
-         * Build the SQL string without executing
+         * Builds the SQL without running it.
+         *
+         * @return the SQL, with {@code ?} for the parameters
          */
-        String buildQuery();
+        @NotNull String buildQuery();
 
         /**
-         * Prepare this query for reuse. Returns a SelectQuery that can be executed multiple times.
+         * Prepares the query to run many times with different parameters.
+         *
+         * @return the prepared query
          */
-        SelectQuery prepare();
+        @NotNull SelectQuery prepare();
     }
 
     // -------------------------------------------------------------------------
@@ -359,7 +520,7 @@ public class SelectBuilder {
         }
 
         @Override
-        public <T> T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException {
+        public <T> @Nullable T fetchFirst(@NotNull Database.ResultSetMapper<T> mapper) throws SQLException {
             return this.database.queryFirst(buildQuery(), mapper, this.parameters.toArray());
         }
 

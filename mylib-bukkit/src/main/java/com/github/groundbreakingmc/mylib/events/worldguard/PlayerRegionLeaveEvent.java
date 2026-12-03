@@ -11,6 +11,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
+/**
+ * Called when a player leaves WorldGuard regions. Cancelling it stops the move. Fired by
+ * {@link RegionWatcher} after it is registered.
+ */
 @SuppressWarnings("unused")
 public class PlayerRegionLeaveEvent extends PlayerEvent implements Cancellable {
 
@@ -21,6 +25,12 @@ public class PlayerRegionLeaveEvent extends PlayerEvent implements Cancellable {
 
     private boolean canceled;
 
+    /**
+     * Creates the event.
+     *
+     * @param who     the WorldGuard player
+     * @param regions the regions the player leaves
+     */
     public PlayerRegionLeaveEvent(@NotNull LocalPlayer who, @NotNull Set<ProtectedRegion> regions) {
         super(BukkitAdapter.adapt(who));
 
@@ -28,13 +38,21 @@ public class PlayerRegionLeaveEvent extends PlayerEvent implements Cancellable {
         this.regions = ImmutableSet.copyOf(regions);
     }
 
-    @NotNull
-    public LocalPlayer getLocalPlayer() {
+    /**
+     * Returns the player as WorldGuard sees it.
+     *
+     * @return the WorldGuard player
+     */
+    public @NotNull LocalPlayer getLocalPlayer() {
         return localPlayer;
     }
 
-    @NotNull
-    public Set<ProtectedRegion> getRegions() {
+    /**
+     * Returns the regions the player leaves.
+     *
+     * @return an unmodifiable set of the regions
+     */
+    public @NotNull Set<ProtectedRegion> getRegions() {
         return regions;
     }
 
@@ -48,6 +66,11 @@ public class PlayerRegionLeaveEvent extends PlayerEvent implements Cancellable {
         canceled = cancel;
     }
 
+    /**
+     * Returns the handlers of this event, as Bukkit requires.
+     *
+     * @return the handlers
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }

@@ -58,7 +58,7 @@ public final class MiniMessageComponentColorizer implements ComponentColorizer {
      * @return the parsed component, or null if input is null, or empty component if input is empty
      */
     @Override
-    public Component colorize(@Nullable String message) {
+    public @Nullable Component colorize(@Nullable String message) {
         if (message == null) {
             return null;
         }
@@ -94,7 +94,7 @@ public final class MiniMessageComponentColorizer implements ComponentColorizer {
      * @return the MiniMessage format string, or null/empty if input was null/empty
      */
     @Override
-    public String toRaw(@Nullable Component colorized) {
+    public @Nullable String toRaw(@Nullable Component colorized) {
         if (colorized == null) {
             return null;
         }
@@ -106,7 +106,7 @@ public final class MiniMessageComponentColorizer implements ComponentColorizer {
     }
 
     @Override
-    public String stripColors(@Nullable Component colorized) {
+    public @Nullable String stripColors(@Nullable Component colorized) {
         if (colorized == null) {
             return null;
         }

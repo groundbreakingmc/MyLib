@@ -36,6 +36,5 @@ public interface ComponentColorizer extends Colorizer<Component> {
      *
      * @return the string colorizer instance
      */
-    @NotNull
-    StringColorizer getStringColorizer();
+    @NotNull StringColorizer getStringColorizer();
 }

@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.kv;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Converts values of type {@code T} to and from a byte array representation
  * for storage on disk.
@@ -40,7 +42,7 @@ public interface KeyValueEncoder<T> {
      * @param value the value to encode
      * @return a byte array representing the value, never null
      */
-    byte[] encode(T value);
+    byte @NotNull [] encode(@NotNull T value);
 
     /**
      * Decodes a byte array back into a value of type {@code T}.
@@ -48,5 +50,5 @@ public interface KeyValueEncoder<T> {
      * @param data the byte array to decode
      * @return the decoded value, never null
      */
-    T decode(byte[] data);
+    @NotNull T decode(byte @NotNull [] data);
 }

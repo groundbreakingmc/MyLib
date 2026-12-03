@@ -60,7 +60,7 @@ public final class ConfigBackends {
         static ConfigSource load(File file) throws IOException {
             try {
                 return new LightbendSource(ConfigFactory.parseFile(file).resolve());
-            } catch (ConfigException e) {
+            } catch (final ConfigException e) {
                 throw new IOException(e.getMessage(), e);
             }
         }

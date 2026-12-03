@@ -13,6 +13,8 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
@@ -51,7 +53,7 @@ public class Config {
      * @param source   where the values are read from
      * @param registry the serializers of custom types
      */
-    public Config(ConfigSource source, SerializerRegistry registry) {
+    public Config(@NotNull ConfigSource source, @NotNull SerializerRegistry registry) {
         this(source, registry, new ConfigLocation("config", ""));
     }
 
@@ -62,7 +64,7 @@ public class Config {
      * @param registry the serializers of custom types
      * @param location the file and the section the values are in, for errors
      */
-    public Config(ConfigSource source, SerializerRegistry registry, ConfigLocation location) {
+    public Config(@NotNull ConfigSource source, @NotNull SerializerRegistry registry, @NotNull ConfigLocation location) {
         this.source = source;
         this.registry = registry;
         this.location = location;
@@ -75,7 +77,7 @@ public class Config {
      *
      * @return the name, such as {@code messages/en.yml}
      */
-    public String fileName() {
+    public @NotNull String fileName() {
         return this.location.fileName();
     }
 
@@ -85,7 +87,7 @@ public class Config {
      * @param path the path inside this config, or an empty string for the config itself
      * @return the path from the top of the file, such as {@code questions[1].text}
      */
-    public String fullPath(String path) {
+    public @NotNull String fullPath(@NotNull String path) {
         return this.location.at(path).path();
     }
 
@@ -97,7 +99,7 @@ public class Config {
      * @param problem what is wrong with the value, such as {@code must be above 0}
      * @return the exception to throw
      */
-    public ConfigException error(String path, String problem) {
+    public @NotNull ConfigException error(@NotNull String path, @NotNull String problem) {
         final String fullPath = this.fullPath(path);
         return fullPath.isEmpty()
                 ? new ConfigException(this.fileName(), problem)
@@ -110,65 +112,136 @@ public class Config {
 
     // ── String ───────────────────────────────────────────────────────────────
 
-    public String findStr(String path) {
+    /**
+     * Reads a string.
+     *
+     * @param path where the string is
+     * @return the string
+     * @throws ConfigMissingPathException if there is no string at the path
+     */
+    public @NotNull String findStr(@NotNull String path) {
         final String value = this.source.str(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public String strOr(String path, String def) {
+    /**
+     * Reads a string.
+     *
+     * @param path where the string is
+     * @param def  the string if there is none at the path
+     * @return the string, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable String strOr(@NotNull String path, @Nullable String def) {
         final String value = this.source.str(path);
         return value != null ? value : def;
     }
 
     // ── Boolean ──────────────────────────────────────────────────────────────
 
-    public boolean findBool(String path) {
+    /**
+     * Reads a boolean.
+     *
+     * @param path where the boolean is
+     * @return the boolean
+     * @throws ConfigMissingPathException if there is no boolean at the path
+     */
+    public boolean findBool(@NotNull String path) {
         final Boolean value = this.source.bool(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public boolean boolOr(String path, boolean def) {
+    /**
+     * Reads a boolean.
+     *
+     * @param path where the boolean is
+     * @param def  the boolean if there is none at the path
+     * @return the boolean, or {@code def}
+     */
+    public boolean boolOr(@NotNull String path, boolean def) {
         final Boolean value = this.source.bool(path);
         return value != null ? value : def;
     }
 
     // ── Integer ──────────────────────────────────────────────────────────────
 
-    public int findInt(String path) {
+    /**
+     * Reads a whole number.
+     *
+     * @param path where the number is
+     * @return the number
+     * @throws ConfigMissingPathException if there is no whole number at the path
+     */
+    public int findInt(@NotNull String path) {
         final Integer value = this.source.integer(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public int intOr(String path, int def) {
+    /**
+     * Reads a whole number.
+     *
+     * @param path where the number is
+     * @param def  the number if there is none at the path
+     * @return the number, or {@code def}
+     */
+    public int intOr(@NotNull String path, int def) {
         final Integer value = this.source.integer(path);
         return value != null ? value : def;
     }
 
     // ── Long ─────────────────────────────────────────────────────────────────
 
-    public long findLong(String path) {
+    /**
+     * Reads a whole number of the {@code long} range.
+     *
+     * @param path where the number is
+     * @return the number
+     * @throws ConfigMissingPathException if there is no whole number at the path
+     */
+    public long findLong(@NotNull String path) {
         final Long value = this.source.lng(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public long longOr(String path, long def) {
+    /**
+     * Reads a whole number of the {@code long} range.
+     *
+     * @param path where the number is
+     * @param def  the number if there is none at the path
+     * @return the number, or {@code def}
+     */
+    public long longOr(@NotNull String path, long def) {
         final Long value = this.source.lng(path);
         return value != null ? value : def;
     }
 
     // ── Double ───────────────────────────────────────────────────────────────
 
-    public double findDouble(String path) {
+    /**
+     * Reads a number.
+     *
+     * @param path where the number is
+     * @return the number
+     * @throws ConfigMissingPathException if there is no number at the path
+     */
+    public double findDouble(@NotNull String path) {
         final Double value = this.source.decimal(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public double doubleOr(String path, double def) {
+    /**
+     * Reads a number.
+     *
+     * @param path where the number is
+     * @param def  the number if there is none at the path
+     * @return the number, or {@code def}
+     */
+    public double doubleOr(@NotNull String path, double def) {
         final Double value = this.source.decimal(path);
         return value != null ? value : def;
     }
@@ -184,7 +257,7 @@ public class Config {
      * @return the number
      * @throws ConfigException if the value is not a whole number or is below {@code min}
      */
-    public int intAtLeast(String path, int def, int min) {
+    public int intAtLeast(@NotNull String path, int def, int min) {
         return (int) this.wholeNumber(path, def, min, Integer.MAX_VALUE, "must be a whole number, at least " + min);
     }
 
@@ -198,7 +271,7 @@ public class Config {
      * @return the number
      * @throws ConfigException if the value is not a whole number or is out of the bounds
      */
-    public int intBetween(String path, int def, int min, int max) {
+    public int intBetween(@NotNull String path, int def, int min, int max) {
         return (int) this.wholeNumber(path, def, min, max, "must be a whole number from " + min + " to " + max);
     }
 
@@ -218,7 +291,7 @@ public class Config {
      * @return the number
      * @throws ConfigException if the value is not a finite number or is below {@code min}
      */
-    public double doubleAtLeast(String path, double def, double min) {
+    public double doubleAtLeast(@NotNull String path, double def, double min) {
         if (this.source.raw(path) == null) return def;
         final Double value = this.source.decimal(path);
         if (value == null || !Double.isFinite(value) || value < min) {
@@ -235,7 +308,8 @@ public class Config {
      * @return the duration
      * @throws ConfigException if the value is not a duration with units
      */
-    public Duration durationOr(String path, Duration def) {
+    @Contract("_, !null -> !null")
+    public @Nullable Duration durationOr(@NotNull String path, @Nullable Duration def) {
         final Object raw = this.source.raw(path);
         if (raw == null) return def;
         final Duration value = Durations.parse(raw.toString());
@@ -254,7 +328,8 @@ public class Config {
      * @return the word in lower case
      * @throws ConfigException if the value is not one of the words
      */
-    public String choiceOr(String path, String def, List<String> choices) {
+    @Contract("_, !null, _ -> !null")
+    public @Nullable String choiceOr(@NotNull String path, @Nullable String def, @NotNull List<String> choices) {
         final Object raw = this.source.raw(path);
         if (raw == null) return def;
         final String value = raw.toString().strip().toLowerCase(Locale.ROOT);
@@ -266,24 +341,54 @@ public class Config {
 
     // ── List ─────────────────────────────────────────────────────────────────
 
-    public List<?> findList(String path) {
+    /**
+     * Reads a list with elements of any type.
+     *
+     * @param path where the list is
+     * @return the list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull List<?> findList(@NotNull String path) {
         final List<?> value = this.source.list(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public List<?> listOr(String path, List<?> def) {
+    /**
+     * Reads a list with elements of any type.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return the list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<?> listOr(@NotNull String path, @Nullable List<?> def) {
         final List<?> value = this.source.list(path);
         return value != null ? value : def;
     }
 
     // ── String list ───────────────────────────────────────────────────────────
 
-    public List<String> findStrList(String path) {
+    /**
+     * Reads a list of strings. Other elements become strings, and {@code null} elements are skipped.
+     *
+     * @param path where the list is
+     * @return a new list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull List<String> findStrList(@NotNull String path) {
         return toStrList(this.findList(path));
     }
 
-    public List<String> strListOr(String path, List<String> def) {
+    /**
+     * Reads a list of strings. Other elements become strings, and {@code null} elements are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<String> strListOr(@NotNull String path, @Nullable List<String> def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? toStrList(raw) : def;
     }
@@ -298,11 +403,26 @@ public class Config {
 
     // ── Int list (fastutil) ───────────────────────────────────────────────────
 
-    public IntList findIntList(String path) {
+    /**
+     * Reads a list of whole numbers. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @return a new list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull IntList findIntList(@NotNull String path) {
         return toIntList(this.findList(path));
     }
 
-    public IntList intListOr(String path, IntList def) {
+    /**
+     * Reads a list of whole numbers. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable IntList intListOr(@NotNull String path, @Nullable IntList def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? toIntList(raw) : def;
     }
@@ -317,11 +437,26 @@ public class Config {
 
     // ── Long list (fastutil) ──────────────────────────────────────────────────
 
-    public LongList findLongList(String path) {
+    /**
+     * Reads a list of whole numbers of the {@code long} range. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @return a new list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull LongList findLongList(@NotNull String path) {
         return toLongList(this.findList(path));
     }
 
-    public LongList longListOr(String path, LongList def) {
+    /**
+     * Reads a list of whole numbers of the {@code long} range. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable LongList longListOr(@NotNull String path, @Nullable LongList def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? toLongList(raw) : def;
     }
@@ -336,11 +471,26 @@ public class Config {
 
     // ── Double list (fastutil) ────────────────────────────────────────────────
 
-    public DoubleList findDoubleList(String path) {
+    /**
+     * Reads a list of numbers. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @return a new list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull DoubleList findDoubleList(@NotNull String path) {
         return toDoubleList(this.findList(path));
     }
 
-    public DoubleList doubleListOr(String path, DoubleList def) {
+    /**
+     * Reads a list of numbers. Elements that are not numbers are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable DoubleList doubleListOr(@NotNull String path, @Nullable DoubleList def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? toDoubleList(raw) : def;
     }
@@ -355,37 +505,84 @@ public class Config {
 
     // ── Map ──────────────────────────────────────────────────────────────────
 
-    public Map<?, ?> findMap(String path) {
+    /**
+     * Reads a map with keys and values of any type.
+     *
+     * @param path where the map is
+     * @return the map
+     * @throws ConfigMissingPathException if there is no map at the path
+     */
+    public @NotNull Map<?, ?> findMap(@NotNull String path) {
         final Map<?, ?> value = this.source.map(path);
         if (value == null) throw this.missing(path);
         return value;
     }
 
-    public Map<?, ?> mapOr(String path, Map<String, ?> def) {
+    /**
+     * Reads a map with keys and values of any type.
+     *
+     * @param path where the map is
+     * @param def  the map if there is none at the path
+     * @return the map, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Map<?, ?> mapOr(@NotNull String path, @Nullable Map<String, ?> def) {
         final Map<?, ?> value = this.source.map(path);
         return value != null ? value : def;
     }
 
     // ── Section ──────────────────────────────────────────────────────────────
 
-    public Config findSection(String path) {
+    /**
+     * Returns a section as a config of the same type as this one.
+     *
+     * @param path where the section is
+     * @return the section
+     * @throws ConfigMissingPathException if there is no section at the path
+     */
+    public @NotNull Config findSection(@NotNull String path) {
         final ConfigSource section = this.source.section(path);
         if (section == null) throw this.missing(path);
         return this.wrap(section, this.location.at(path));
     }
 
-    public Config sectionOr(String path, Config def) {
+    /**
+     * Returns a section as a config of the same type as this one.
+     *
+     * @param path where the section is
+     * @param def  the config if there is no section at the path
+     * @return the section, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Config sectionOr(@NotNull String path, @Nullable Config def) {
         final ConfigSource section = this.source.section(path);
         return section != null ? this.wrap(section, this.location.at(path)) : def;
     }
 
     // ── Section list ──────────────────────────────────────────────────────────
 
-    public List<Config> findSectionList(String path) {
+    /**
+     * Returns the sections in a list as configs of the same type as this one. Elements that are not
+     * sections are skipped.
+     *
+     * @param path where the list is
+     * @return a new list
+     * @throws ConfigMissingPathException if there is no list at the path
+     */
+    public @NotNull List<Config> findSectionList(@NotNull String path) {
         return this.toSectionList(path, this.findList(path));
     }
 
-    public List<Config> sectionListOr(String path, List<Config> def) {
+    /**
+     * Returns the sections in a list as configs of the same type as this one. Elements that are not
+     * sections are skipped.
+     *
+     * @param path where the list is
+     * @param def  the list if there is none at the path
+     * @return a new list, or {@code def}
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable List<Config> sectionListOr(@NotNull String path, @Nullable List<Config> def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? this.toSectionList(path, raw) : def;
     }
@@ -409,13 +606,19 @@ public class Config {
      * @param location where the section is
      * @return the wrapper
      */
-    protected Config wrap(ConfigSource source, ConfigLocation location) {
+    protected @NotNull Config wrap(@NotNull ConfigSource source, @NotNull ConfigLocation location) {
         return new Config(source, this.registry, location);
     }
 
     // ── Keys ─────────────────────────────────────────────────────────────────
 
-    public Set<String> keys(boolean deep) {
+    /**
+     * Returns the keys of this config.
+     *
+     * @param deep {@code true} to also list the keys inside sections, as dotted paths such as {@code a.b}
+     * @return a new set of the keys, in the order of the file
+     */
+    public @NotNull Set<String> keys(boolean deep) {
         return this.source.keys(deep);
     }
 
@@ -425,11 +628,13 @@ public class Config {
      * Reads the raw value at {@code path} from the source and passes it to the registered
      * serializer. Returns {@code null} if the path is absent or the serializer returns {@code null}.
      *
+     * @param type the type to read
+     * @param path where the value is
+     * @return the value, or {@code null}
      * @throws SerializerNotFoundException                                                        if no serializer is registered for {@code type}
      * @throws com.github.groundbreakingmc.mylib.config.exception.SerializerTypeMismatchException if the raw value's type is incompatible
      */
-    @Nullable
-    public <T> T get(Class<T> type, String path) {
+    public <T> @Nullable T get(@NotNull Class<T> type, @NotNull String path) {
         final ConfigSerializer<T> serializer = this.registry.get(type);
         if (serializer == null) throw new SerializerNotFoundException(path, type);
         final Object raw = this.source.raw(path);
@@ -439,8 +644,12 @@ public class Config {
 
     /**
      * Like {@link #get} but throws {@link ConfigMissingPathException} if the result is {@code null}.
+     *
+     * @param type the type to read
+     * @param path where the value is
+     * @return the value
      */
-    public <T> T find(Class<T> type, String path) {
+    public <T> @NotNull T find(@NotNull Class<T> type, @NotNull String path) {
         final T value = this.get(type, path);
         if (value == null) throw this.missing(path);
         return value;
@@ -448,8 +657,14 @@ public class Config {
 
     /**
      * Like {@link #get} but returns {@code def} instead of {@code null}.
+     *
+     * @param type the type to read
+     * @param path where the value is
+     * @param def  the value if there is none at the path
+     * @return the value, or {@code def}
      */
-    public <T> T getOr(Class<T> type, String path, T def) {
+    @Contract("_, _, !null -> !null")
+    public <T> @Nullable T getOr(@NotNull Class<T> type, @NotNull String path, @Nullable T def) {
         final T value = this.get(type, path);
         return value != null ? value : def;
     }
@@ -460,17 +675,26 @@ public class Config {
      * Deserializes each element of the list at {@code path} via the registered serializer,
      * skipping elements that serialize to {@code null}.
      *
+     * @param type the type of the elements
+     * @param path where the list is
+     * @return a new list
      * @throws ConfigMissingPathException  if the path is missing
      * @throws SerializerNotFoundException if no serializer is registered for {@code type}
      */
-    public <T> List<T> findListOf(Class<T> type, String path) {
+    public <T> @NotNull List<T> findListOf(@NotNull Class<T> type, @NotNull String path) {
         return this.deserializeList(type, path, this.findList(path));
     }
 
     /**
      * Like {@link #findListOf} but returns {@code def} if the path is missing.
+     *
+     * @param type the type of the elements
+     * @param path where the list is
+     * @param def  the list if the path is missing
+     * @return a new list, or {@code def}
      */
-    public <T> List<T> listOfOr(Class<T> type, String path, List<T> def) {
+    @Contract("_, _, !null -> !null")
+    public <T> @Nullable List<T> listOfOr(@NotNull Class<T> type, @NotNull String path, @Nullable List<T> def) {
         final List<?> raw = this.source.list(path);
         return raw != null ? this.deserializeList(type, path, raw) : def;
     }
@@ -500,11 +724,13 @@ public class Config {
      * <p>Lists must declare a concrete element type, for example
      * {@code List<String>} or {@code List<WarpPoint>}.
      *
+     * @param type the record type
+     * @return the record
      * @throws IllegalArgumentException    if the record structure is invalid
      * @throws ConfigMissingPathException  if a required config value is missing
      * @throws SerializerNotFoundException if no serializer is registered for a custom type
      */
-    public <T> T as(Class<T> type) {
+    public <T> @NotNull T as(@NotNull Class<T> type) {
         return ConfigMapper.map(this, type);
     }
 }

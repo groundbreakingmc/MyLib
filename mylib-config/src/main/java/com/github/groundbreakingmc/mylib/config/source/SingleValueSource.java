@@ -1,7 +1,6 @@
 package com.github.groundbreakingmc.mylib.config.source;
 
-import com.github.groundbreakingmc.mylib.config.Config;
-import com.github.groundbreakingmc.mylib.config.ConfigSerializer;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -10,67 +9,70 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Wraps a single raw value under the key {@code "value"}.
- * Used internally by {@link Config}
- * to feed list/map elements into a {@link ConfigSerializer}.
+ * {@link ConfigSource} that holds a single raw value under the key {@code "value"}.
  */
 public final class SingleValueSource implements ConfigSource {
 
-    private final Object value;
+    private final @Nullable Object value;
 
-    public SingleValueSource(Object value) {
+    /**
+     * Creates a source that holds one value.
+     *
+     * @param value the value returned for the key {@code "value"}, or {@code null} for none
+     */
+    public SingleValueSource(@Nullable Object value) {
         this.value = value;
     }
 
     @Override
-    public @Nullable String str(String path) {
+    public @Nullable String str(@NotNull String path) {
         return "value".equals(path) && this.value != null ? this.value.toString() : null;
     }
 
     @Override
-    public @Nullable Boolean bool(String path) {
+    public @Nullable Boolean bool(@NotNull String path) {
         return "value".equals(path) && this.value instanceof Boolean bool ? bool : null;
     }
 
     @Override
-    public @Nullable Integer integer(String path) {
+    public @Nullable Integer integer(@NotNull String path) {
         return "value".equals(path) && this.value instanceof Number numb ? numb.intValue() : null;
     }
 
     @Override
-    public @Nullable Long lng(String path) {
+    public @Nullable Long lng(@NotNull String path) {
         return "value".equals(path) && this.value instanceof Number numb ? numb.longValue() : null;
     }
 
     @Override
-    public @Nullable Double decimal(String path) {
+    public @Nullable Double decimal(@NotNull String path) {
         return "value".equals(path) && this.value instanceof Number numb ? numb.doubleValue() : null;
     }
 
     @Override
-    public @Nullable List<?> list(String path) {
+    public @Nullable List<?> list(@NotNull String path) {
         return "value".equals(path) && this.value instanceof List<?> list ? list : null;
     }
 
     @Override
-    public @Nullable Map<String, ?> map(String path) {
+    public @Nullable Map<String, ?> map(@NotNull String path) {
         if (!"value".equals(path) || !(this.value instanceof Map<?, ?> map)) return null;
         @SuppressWarnings("unchecked") final Map<String, ?> typed = (Map<String, ?>) map;
         return typed;
     }
 
     @Override
-    public @Nullable ConfigSource section(String path) {
+    public @Nullable ConfigSource section(@NotNull String path) {
         return null;
     }
 
     @Override
-    public @Nullable Object raw(String path) {
+    public @Nullable Object raw(@NotNull String path) {
         return "value".equals(path) ? this.value : null;
     }
 
     @Override
-    public Set<String> keys(boolean deep) {
+    public @NotNull Set<String> keys(boolean deep) {
         return Collections.singleton("value");
     }
 }

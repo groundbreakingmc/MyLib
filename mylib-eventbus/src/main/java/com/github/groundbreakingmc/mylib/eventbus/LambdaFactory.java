@@ -1,5 +1,7 @@
 package com.github.groundbreakingmc.mylib.eventbus;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.lang.invoke.*;
 import java.lang.reflect.Method;
 
@@ -27,7 +29,7 @@ public final class LambdaFactory {
      * @return a fast executor backed by an invokedynamic call site
      * @throws RuntimeException if the executor cannot be created
      */
-    public static EventExecutor create(final Method method) {
+    public static @NotNull EventExecutor create(@NotNull Method method) {
         try {
             method.setAccessible(true);
 
@@ -44,7 +46,7 @@ public final class LambdaFactory {
 
             return (EventExecutor) site.getTarget().invokeExact();
 
-        } catch (Throwable t) {
+        } catch (final Throwable t) {
             throw new RuntimeException("Failed to create EventExecutor for method: " + method, t);
         }
     }

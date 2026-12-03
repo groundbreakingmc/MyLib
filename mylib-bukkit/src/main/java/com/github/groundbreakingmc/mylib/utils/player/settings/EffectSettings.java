@@ -3,8 +3,13 @@ package com.github.groundbreakingmc.mylib.utils.player.settings;
 import lombok.Builder;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A potion effect read from a config line {@code type;duration;amplifier}. The duration is in
+ * ticks, 3 by default; the amplifier is 0 by default.
+ */
 @Builder
 public class EffectSettings {
 
@@ -16,7 +21,12 @@ public class EffectSettings {
     @Builder.Default
     public final int amplifier = 0;
 
-    public PotionEffect getPotionEffect() {
+    /**
+     * Returns the potion effect, created on the first call.
+     *
+     * @return the effect
+     */
+    public @NotNull PotionEffect getPotionEffect() {
         if (this.potionEffect != null) {
             return this.potionEffect;
         }
@@ -28,8 +38,14 @@ public class EffectSettings {
         ));
     }
 
-    @Nullable
-    public static EffectSettings fromString(final String string) {
+    /**
+     * Parses {@code type;duration;amplifier}, such as {@code SPEED;200;1}.
+     *
+     * @param string the line, or {@code null}
+     * @return the settings, or {@code null} if the line is {@code null}
+     * @throws NumberFormatException if the duration or the amplifier is not a whole number
+     */
+    public static @Nullable EffectSettings fromString(@Nullable String string) {
         if (string == null) {
             return null;
         }
@@ -48,7 +64,7 @@ public class EffectSettings {
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return this.effectType.getName() + ";" + this.duration + ";" + this.amplifier;
     }
 }

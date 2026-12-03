@@ -53,9 +53,9 @@ public class CommandRuntimeUtils {
      * @param tabExecutor tab executor
      * @return the registered command, to pass to {@link #unregisterCommand(Command)}
      */
-    public PluginCommand register(@NotNull Plugin plugin,
-                                  @NotNull String command,
-                                  @NotNull TabExecutor tabExecutor) {
+    public @NotNull PluginCommand register(@NotNull Plugin plugin,
+                                           @NotNull String command,
+                                           @NotNull TabExecutor tabExecutor) {
         return register(plugin, command, null, tabExecutor, tabExecutor, false);
     }
 
@@ -69,9 +69,9 @@ public class CommandRuntimeUtils {
      * @param tabExecutor tab executor
      * @return the registered command, to pass to {@link #unregisterCommand(Command)}
      */
-    public PluginCommand register(@NotNull Plugin plugin,
-                                  @NotNull List<String> aliases,
-                                  @NotNull TabExecutor tabExecutor) {
+    public @NotNull PluginCommand register(@NotNull Plugin plugin,
+                                           @NotNull List<String> aliases,
+                                           @NotNull TabExecutor tabExecutor) {
         return register(plugin, aliases, tabExecutor, tabExecutor);
     }
 
@@ -86,9 +86,9 @@ public class CommandRuntimeUtils {
      * @param tabExecutor tab executor
      * @return the registered command, to pass to {@link #unregisterCommand(Command)}
      */
-    public PluginCommand registerOverriding(@NotNull Plugin plugin,
-                                            @NotNull List<String> aliases,
-                                            @NotNull TabExecutor tabExecutor) {
+    public @NotNull PluginCommand registerOverriding(@NotNull Plugin plugin,
+                                                     @NotNull List<String> aliases,
+                                                     @NotNull TabExecutor tabExecutor) {
         final List<String> rest = aliases.size() > 1 ? aliases.subList(1, aliases.size()) : null;
         return register(plugin, aliases.get(0), rest, tabExecutor, tabExecutor, true);
     }
@@ -102,10 +102,10 @@ public class CommandRuntimeUtils {
      * @param tabCompleter    tab completer (nullable)
      * @return the registered command, to pass to {@link #unregisterCommand(Command)}
      */
-    public PluginCommand register(@NotNull Plugin plugin,
-                                  @NotNull String command,
-                                  @NotNull CommandExecutor commandExecutor,
-                                  @Nullable TabCompleter tabCompleter) {
+    public @NotNull PluginCommand register(@NotNull Plugin plugin,
+                                           @NotNull String command,
+                                           @NotNull CommandExecutor commandExecutor,
+                                           @Nullable TabCompleter tabCompleter) {
         return register(plugin, command, null, commandExecutor, tabCompleter, false);
     }
 
@@ -120,10 +120,10 @@ public class CommandRuntimeUtils {
      * @param tabCompleter    tab completer (nullable)
      * @return the registered command, to pass to {@link #unregisterCommand(Command)}
      */
-    public PluginCommand register(@NotNull Plugin plugin,
-                                  @NotNull List<String> aliases,
-                                  @NotNull CommandExecutor commandExecutor,
-                                  @Nullable TabCompleter tabCompleter) {
+    public @NotNull PluginCommand register(@NotNull Plugin plugin,
+                                           @NotNull List<String> aliases,
+                                           @NotNull CommandExecutor commandExecutor,
+                                           @Nullable TabCompleter tabCompleter) {
         final String command = aliases.get(0);
         final List<String> rest = aliases.size() > 1 ? aliases.subList(1, aliases.size()) : null;
         return register(plugin, command, rest, commandExecutor, tabCompleter, false);
@@ -200,7 +200,7 @@ public class CommandRuntimeUtils {
      * @param command command name
      * @return created PluginCommand
      */
-    public PluginCommand createCommand(@NotNull Plugin plugin, @NotNull String command) {
+    public @NotNull PluginCommand createCommand(@NotNull Plugin plugin, @NotNull String command) {
         try {
             return PLUGIN_COMMAND_CONSTRUCTOR.newInstance(command, plugin);
         } catch (final Exception ex) {
@@ -259,7 +259,7 @@ public class CommandRuntimeUtils {
      * @param aliases aliases to add
      * @return true if command was found
      */
-    public boolean addAliases(@NotNull String command, List<String> aliases) {
+    public boolean addAliases(@NotNull String command, @NotNull List<String> aliases) {
         final Command mapCommand = COMMAND_MAP.getCommand(command);
         if (mapCommand != null) {
             addAliases(mapCommand, aliases);
@@ -275,7 +275,7 @@ public class CommandRuntimeUtils {
      * @param command command instance
      * @param aliases aliases to add
      */
-    public void addAliases(@NotNull Command command, List<String> aliases) {
+    public void addAliases(@NotNull Command command, @NotNull List<String> aliases) {
         final String prefix = command instanceof PluginCommand pluginCommand
                 ? pluginCommand.getPlugin().getName().toLowerCase(Locale.ENGLISH)
                 : null;

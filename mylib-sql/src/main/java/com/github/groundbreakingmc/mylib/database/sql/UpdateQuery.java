@@ -32,6 +32,7 @@ public final class UpdateQuery implements Query {
     /**
      * Execute update with provided parameters
      *
+     * @param params the parameters, in the order of the {@code ?}
      * @return number of affected rows
      */
     public int execute(@NotNull Object... params) throws SQLException {

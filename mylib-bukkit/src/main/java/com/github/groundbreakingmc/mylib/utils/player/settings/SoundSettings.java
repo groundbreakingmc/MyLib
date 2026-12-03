@@ -2,8 +2,12 @@ package com.github.groundbreakingmc.mylib.utils.player.settings;
 
 import lombok.Builder;
 import org.bukkit.Sound;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A sound read from a config line {@code sound;volume;pitch}. Volume and pitch are 1 by default.
+ */
 @Builder
 public class SoundSettings {
     public final Sound sound;
@@ -12,8 +16,14 @@ public class SoundSettings {
     @Builder.Default
     public final float pitch = 1.0f;
 
-    @Nullable
-    public static SoundSettings fromString(final String string) {
+    /**
+     * Parses {@code sound;volume;pitch}, such as {@code ENTITY_PLAYER_LEVELUP;1;2}.
+     *
+     * @param string the line, or {@code null}
+     * @return the settings, or {@code null} if the line is {@code null}
+     * @throws IllegalArgumentException if the sound is unknown or a number is not valid
+     */
+    public static @Nullable SoundSettings fromString(@Nullable String string) {
         if (string == null) {
             return null;
         }
@@ -32,7 +42,7 @@ public class SoundSettings {
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return this.sound.name() + ";" + this.volume + ";" + this.pitch;
     }
 }

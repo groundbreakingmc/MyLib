@@ -22,11 +22,27 @@ public final class MessageAction<C extends ActionContext> implements Action<C> {
     private final Function<? super C, Component> message;
     private final boolean broadcast;
 
-    public MessageAction(String message, ComponentColorizer colorizer, boolean broadcast) {
+    /**
+     * Creates an action that colors the message and fills {@code {player}}, and {@code {prefix}} and
+     * {@code {suffix}} from Vault.
+     *
+     * @param message   the message as the config has it
+     * @param colorizer colors the message
+     * @param broadcast whether everyone online gets the message
+     */
+    public MessageAction(@NotNull String message, @NotNull ComponentColorizer colorizer, boolean broadcast) {
         this(message, new PlayerPlaceholders(colorizer).filling(colorizer.colorize(message)), broadcast);
     }
 
-    public MessageAction(Component message, ComponentColorizer colorizer, boolean broadcast) {
+    /**
+     * Creates an action from a ready message that fills {@code {player}}, and {@code {prefix}} and
+     * {@code {suffix}} from Vault.
+     *
+     * @param message   the message
+     * @param colorizer writes the message back as text and colors the Vault prefix and suffix
+     * @param broadcast whether everyone online gets the message
+     */
+    public MessageAction(@NotNull Component message, @NotNull ComponentColorizer colorizer, boolean broadcast) {
         this(colorizer.toRaw(message), new PlayerPlaceholders(colorizer).filling(message), broadcast);
     }
 

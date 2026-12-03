@@ -40,7 +40,7 @@ public final class VisibleChecker {
         try {
             Player.class.getMethod("isListed", Player.class);
             return true;
-        } catch (NoSuchMethodException ex) {
+        } catch (final NoSuchMethodException ex) {
             return false;
         }
     }

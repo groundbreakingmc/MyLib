@@ -152,8 +152,7 @@ public class ActionService<C extends ActionContext> {
      * @param action the action string to parse, must not be null
      * @return the created Action instance, or null if no matching prefix was found
      */
-    @Nullable
-    public Action<C> fromString(@NotNull String action) {
+    public @Nullable Action<C> fromString(@NotNull String action) {
         ActionCreator<C> creator = null;
         for (final ActionCreator<C> target : this.actions.values()) {
             if (StringUtil.startsWithIgnoreCase(action, target.prefix())
@@ -175,8 +174,7 @@ public class ActionService<C extends ActionContext> {
      * @return the created Action instance
      * @throws ActionParseException if no prefix matches the string, or the action refuses its value
      */
-    @NotNull
-    public Action<C> parse(@NotNull String action) {
+    public @NotNull Action<C> parse(@NotNull String action) {
         final Action<C> parsed;
         try {
             parsed = this.fromString(action);
@@ -198,8 +196,7 @@ public class ActionService<C extends ActionContext> {
      * @param rawActions the collection of raw action strings
      * @return an immutable list of parsed actions (never null, may be empty)
      */
-    @NotNull
-    public List<Action<C>> parseAll(@NotNull Collection<String> rawActions) {
+    public @NotNull List<Action<C>> parseAll(@NotNull Collection<String> rawActions) {
         final List<Action<C>> result = new ArrayList<>(rawActions.size());
         for (final String raw : rawActions) {
             final Action<C> action = this.fromString(raw);
@@ -226,8 +223,7 @@ public class ActionService<C extends ActionContext> {
      * if no creator with the given prefix is registered
      * @see ActionCreator#prefix()
      */
-    @Nullable
-    public ActionCreator<C> byPrefix(@NotNull String prefix) {
+    public @Nullable ActionCreator<C> byPrefix(@NotNull String prefix) {
         return this.actions.get(prefix.toLowerCase(Locale.ROOT));
     }
 
@@ -238,8 +234,7 @@ public class ActionService<C extends ActionContext> {
      * @param name the name of the action, such as {@code message}
      * @return the matching {@link ActionCreator}, or {@code null} if there is none
      */
-    @Nullable
-    public ActionCreator<C> byName(@NotNull String name) {
+    public @Nullable ActionCreator<C> byName(@NotNull String name) {
         return this.byPrefix(this.prefixStyle.apply(name));
     }
 

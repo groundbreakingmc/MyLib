@@ -15,9 +15,13 @@ import java.util.List;
 public class DeleteBuilder {
 
     /**
-     * Start building a DELETE query
+     * Starts a DELETE statement.
+     *
+     * @param database the database to run it on
+     * @param table    the table
+     * @return the step that takes the conditions
      */
-    public static DeleteStep delete(@NotNull Database database, @NotNull String table) {
+    public static @NotNull DeleteStep delete(@NotNull Database database, @NotNull String table) {
         return new Builder(database, table);
     }
 
@@ -25,16 +29,38 @@ public class DeleteBuilder {
      * Step 1: Can add WHERE or execute (delete all)
      */
     public interface DeleteStep extends ExecuteStep {
-        ConditionStep where(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds the first condition. Without conditions the statement deletes every row.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep where(@NotNull String condition, @NotNull Object... params);
     }
 
     /**
      * Step 2: After WHERE, can add 'AND/OR' or execute
      */
     public interface ConditionStep extends ExecuteStep {
-        ConditionStep and(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds a condition joined with {@code AND}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep and(@NotNull String condition, @NotNull Object... params);
 
-        ConditionStep or(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Joins a condition with {@code OR} to the condition added last, in parentheses:
+         * {@code a AND (b OR c)}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep or(@NotNull String condition, @NotNull Object... params);
     }
 
     /**
@@ -42,26 +68,33 @@ public class DeleteBuilder {
      */
     public interface ExecuteStep {
         /**
-         * Execute immediately
+         * Runs the statement.
          *
-         * @return number of affected rows
+         * @return the number of deleted rows
+         * @throws SQLException if the statement fails
          */
         int execute() throws SQLException;
 
         /**
-         * Build the SQL string without executing
+         * Builds the SQL without running it.
+         *
+         * @return the SQL, with {@code ?} for the parameters
          */
-        String buildQuery();
+        @NotNull String buildQuery();
 
         /**
-         * Get the parameter array
+         * Returns the parameters of the conditions.
+         *
+         * @return a new array of the parameters
          */
-        Object[] getParameters();
+        @NotNull Object[] getParameters();
 
         /**
-         * Prepare this query for reuse. Returns a DeleteQuery that can be executed multiple times.
+         * Prepares the statement to run many times with different parameters.
+         *
+         * @return the prepared statement
          */
-        DeleteQuery prepare();
+        @NotNull DeleteQuery prepare();
     }
 
     /**

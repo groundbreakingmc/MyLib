@@ -1,5 +1,8 @@
 package com.github.groundbreakingmc.mylib.eventbus;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Invokes a specific event handler method on a listener object.
  *
@@ -12,8 +15,9 @@ public interface EventExecutor {
     /**
      * Executes the handler method on the given listener with the given event.
      *
-     * @param listener the object that owns the handler method
+     * @param listener the object that owns the handler method, or {@code null} for lambda handlers
+     *                 registered via {@link EventBus#on}
      * @param event    the event to pass to the handler
      */
-    void execute(Object listener, Event event);
+    void execute(@Nullable Object listener, @NotNull Event event);
 }

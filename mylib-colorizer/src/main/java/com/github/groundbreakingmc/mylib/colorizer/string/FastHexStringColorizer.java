@@ -54,7 +54,7 @@ public class FastHexStringColorizer implements StringColorizer {
      * @return the colorized message, or the original if null/empty
      */
     @Override
-    public String colorize(@Nullable String message) {
+    public @Nullable String colorize(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }
@@ -70,7 +70,7 @@ public class FastHexStringColorizer implements StringColorizer {
         for (int i = 0; i < length - 1; ) {
             final char ch = chars[i];
             if (ch == ALT_COLOR_CHAR) {
-                char nextChar = chars[++i];
+                final char nextChar = chars[++i];
                 if (nextChar == HEX_MARKER) {
                     if (i + 6 >= length) break;
                     if (hex == null) { // lazy initialization
@@ -116,12 +116,12 @@ public class FastHexStringColorizer implements StringColorizer {
      * @return the message with &amp; and &amp;# color codes, or the original if null/empty
      */
     @Override
-    public String toRaw(@Nullable String colorized) {
+    public @Nullable String toRaw(@Nullable String colorized) {
         return FastHexStringDecolorizer.decolorize(colorized);
     }
 
     @Override
-    public String stripColors(@Nullable String message) {
+    public @Nullable String stripColors(@Nullable String message) {
         return ColorStrings.hexStrip(message);
     }
 

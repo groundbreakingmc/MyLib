@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.database.sql;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 import java.util.*;
@@ -13,9 +14,13 @@ import java.util.*;
 public class UpdateBuilder {
 
     /**
-     * Start building an UPDATE query
+     * Starts an UPDATE statement.
+     *
+     * @param database the database to run it on
+     * @param table    the table
+     * @return the step that takes the new values
      */
-    public static UpdateStep update(@NotNull Database database, @NotNull String table) {
+    public static @NotNull UpdateStep update(@NotNull Database database, @NotNull String table) {
         return new Builder(database, table);
     }
 
@@ -23,34 +28,82 @@ public class UpdateBuilder {
      * Step 1: Must specify at least one SET value
      */
     public interface UpdateStep {
-        SetStep set(@NotNull String column, @NotNull Object value);
+        /**
+         * Sets a column.
+         *
+         * @param column the column
+         * @param value  the new value, or {@code null} for SQL {@code NULL}
+         * @return the next step
+         */
+        @NotNull SetStep set(@NotNull String column, @Nullable Object value);
 
-        SetStep set(@NotNull Map<String, Object> values);
+        /**
+         * Sets several columns.
+         *
+         * @param values the new value of each column
+         * @return the next step
+         */
+        @NotNull SetStep set(@NotNull Map<String, Object> values);
     }
 
     /**
      * Step 2: After first SET, can add more values or add WHERE clause
      */
     public interface SetStep extends WhereStep, ExecuteStep {
-        SetStep set(@NotNull String column, @NotNull Object value);
+        /**
+         * Sets a column.
+         *
+         * @param column the column
+         * @param value  the new value, or {@code null} for SQL {@code NULL}
+         * @return this step
+         */
+        @NotNull SetStep set(@NotNull String column, @Nullable Object value);
 
-        SetStep set(@NotNull Map<String, Object> values);
+        /**
+         * Sets several columns.
+         *
+         * @param values the new value of each column
+         * @return this step
+         */
+        @NotNull SetStep set(@NotNull Map<String, Object> values);
     }
 
     /**
      * Step 3: Can add WHERE conditions
      */
     public interface WhereStep extends ExecuteStep {
-        ConditionStep where(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds the first condition. Without conditions the statement updates every row.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return the step that takes more conditions
+         */
+        @NotNull ConditionStep where(@NotNull String condition, @NotNull Object... params);
     }
 
     /**
      * Step 4: After WHERE, can add AND/OR or execute
      */
     public interface ConditionStep extends ExecuteStep {
-        ConditionStep and(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Adds a condition joined with {@code AND}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep and(@NotNull String condition, @NotNull Object... params);
 
-        ConditionStep or(@NotNull String condition, @NotNull Object... params);
+        /**
+         * Joins a condition with {@code OR} to the condition added last, in parentheses:
+         * {@code a AND (b OR c)}.
+         *
+         * @param condition the condition, with {@code ?} for each parameter
+         * @param params    the parameters, in the order of the {@code ?}
+         * @return this step
+         */
+        @NotNull ConditionStep or(@NotNull String condition, @NotNull Object... params);
     }
 
     /**
@@ -58,25 +111,34 @@ public class UpdateBuilder {
      */
     public interface ExecuteStep {
         /**
-         * Execute immediately
-         * @return number of affected rows
+         * Runs the statement.
+         *
+         * @return the number of updated rows
+         * @throws SQLException if the statement fails
          */
         int execute() throws SQLException;
 
         /**
-         * Build the SQL string without executing
+         * Builds the SQL without running it.
+         *
+         * @return the SQL, with {@code ?} for the parameters
          */
-        String buildQuery();
+        @NotNull String buildQuery();
 
         /**
-         * Get all parameters (SET values + WHERE conditions)
+         * Returns the parameters of the statement: the new values, then the parameters of the
+         * conditions.
+         *
+         * @return a new array of the parameters
          */
-        Object[] getParameters();
+        @NotNull Object[] getParameters();
 
         /**
-         * Prepare this query for reuse. Returns an UpdateQuery that can be executed multiple times.
+         * Prepares the statement to run many times with different parameters.
+         *
+         * @return the prepared statement
          */
-        UpdateQuery prepare();
+        @NotNull UpdateQuery prepare();
     }
 
     /**
@@ -96,7 +158,7 @@ public class UpdateBuilder {
         }
 
         @Override
-        public SetStep set(@NotNull String column, @NotNull Object value) {
+        public SetStep set(@NotNull String column, @Nullable Object value) {
             this.setValues.put(column, value);
             return this;
         }

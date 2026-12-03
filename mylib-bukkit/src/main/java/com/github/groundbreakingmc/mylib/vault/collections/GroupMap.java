@@ -1,6 +1,9 @@
 package com.github.groundbreakingmc.mylib.vault.collections;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -19,7 +22,7 @@ public interface GroupMap<T> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return the mapped value, or the default if no mapping was found
      */
-    T get(Player player);
+    @NotNull T get(@NotNull Player player);
 
     /**
      * Returns the value mapped to the player's primary group,
@@ -31,7 +34,8 @@ public interface GroupMap<T> {
      * @param fallback the value to return if no mapping is found; may be {@code null}
      * @return the mapped value, or {@code fallback} if no mapping was found
      */
-    T getOr(Player player, T fallback);
+    @Contract("_, !null -> !null")
+    @Nullable T getOr(@NotNull Player player, @Nullable T fallback);
 
     /**
      * Returns the value mapped to the player's primary group as an {@link Optional}.
@@ -40,7 +44,7 @@ public interface GroupMap<T> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return an {@code Optional} containing the mapped value, or empty if not found
      */
-    Optional<T> find(Player player);
+    @NotNull Optional<T> find(@NotNull Player player);
 
     /**
      * Returns the value mapped to the player's primary group,
@@ -53,5 +57,5 @@ public interface GroupMap<T> {
      * @return the mapped value; never {@code null}
      * @throws NullPointerException if no mapping exists for the player's group
      */
-    T require(Player player);
+    @NotNull T require(@NotNull Player player);
 }

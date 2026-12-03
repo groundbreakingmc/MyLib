@@ -1,5 +1,10 @@
 package com.github.groundbreakingmc.mylib.logger.console.colorizer;
 
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Turns Minecraft color codes ({@code &a}, {@code §l}, ...) into ANSI escape sequences for the console.
+ */
 public class AnsiColorTranslator {
 
     private static final char ALT_COLOR_CHAR = '&';
@@ -33,7 +38,14 @@ public class AnsiColorTranslator {
     public static final char[] ITALIC = new char[]{'[', '3', 'm'}; // &o | §o
     public static final char[] STRIKETHROUGH = new char[]{'[', '9', 'm'}; // &m | §m
 
-    public static String translate(String message) {
+    /**
+     * Replaces the Minecraft color and format codes of a message with ANSI escape sequences and adds
+     * a reset sequence at the end. Codes with an unknown character are left as they are.
+     *
+     * @param message the message with {@code &} or {@code §} codes
+     * @return the translated message, or the message itself if it is {@code null} or empty
+     */
+    public static @Nullable String translate(@Nullable String message) {
         if (message == null || message.isEmpty()) {
             return message;
         }

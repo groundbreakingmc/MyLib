@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
@@ -12,12 +13,17 @@ import java.nio.charset.StandardCharsets;
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.bytesToInt;
 import static com.github.groundbreakingmc.mylib.database.kv.encoders.utils.ByteUtils.putInt;
 
+/**
+ * Stores an inventory as its type, size and the items in its non-empty slots.
+ *
+ * <p>Decoding creates a new inventory without a holder; a chest inventory keeps its size.
+ */
 public final class InventoryEncoder implements KeyValueEncoder<Inventory> {
 
     private final ItemStackEncoder itemStackEncoder = new ItemStackEncoder();
 
     @Override
-    public byte[] encode(Inventory inventory) {
+    public byte @NotNull [] encode(@NotNull Inventory inventory) {
         final byte[] typeBytes = inventory.getType().name().getBytes(StandardCharsets.UTF_8);
         final @Nullable ItemStack[] contents = inventory.getContents();
         final byte[][] serializedItems = new byte[contents.length][];
@@ -67,15 +73,15 @@ public final class InventoryEncoder implements KeyValueEncoder<Inventory> {
     }
 
     @Override
-    public Inventory decode(byte[] data) {
+    public @NotNull Inventory decode(byte @NotNull [] data) {
         int offset = 0;
 
-        int typeLength = bytesToInt(data, offset);
+        final int typeLength = bytesToInt(data, offset);
         offset += 4;
-        String typeName = new String(data, offset, typeLength, StandardCharsets.UTF_8);
+        final String typeName = new String(data, offset, typeLength, StandardCharsets.UTF_8);
         offset += typeLength;
 
-        int invSize = bytesToInt(data, offset);
+        final int invSize = bytesToInt(data, offset);
         offset += 4;
 
         final InventoryType type = InventoryType.valueOf(typeName);

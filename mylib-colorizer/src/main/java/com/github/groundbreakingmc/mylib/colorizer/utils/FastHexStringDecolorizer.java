@@ -64,7 +64,7 @@ public final class FastHexStringDecolorizer {
 
         for (int i = 0; i < length - 1; i++) {
             if (chars[i] == MC_COLOR_CHAR) {
-                char nextChar = chars[i + 1];
+                final char nextChar = chars[i + 1];
 
                 if (nextChar == 'x' && i + 13 < length) {
                     if (hex == null) {
@@ -82,7 +82,7 @@ public final class FastHexStringDecolorizer {
                             valid = false;
                             break;
                         }
-                        char hexChar = chars[pos + 1];
+                        final char hexChar = chars[pos + 1];
                         if (!isHexCharacter(hexChar)) {
                             if (isColorCharacter(hexChar)) {
                                 chars[pos] = ALT_COLOR_CHAR;
@@ -140,7 +140,7 @@ public final class FastHexStringDecolorizer {
      * @param ch the character to check
      * @return true if the character is a valid hex digit (0-9, a-f), false otherwise
      */
-    public static boolean isHexCharacter(final char ch) {
+    public static boolean isHexCharacter(char ch) {
         return switch (ch) {
             case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
                     'a', 'b', 'c', 'd', 'e', 'f' -> true;

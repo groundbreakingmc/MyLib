@@ -1,5 +1,6 @@
 package com.github.groundbreakingmc.mylib.config.source;
 
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
@@ -18,7 +19,12 @@ public final class MapSource implements ConfigSource {
 
     private final Map<String, ?> map;
 
-    public MapSource(Map<String, ?> map) {
+    /**
+     * Creates a source that reads from the given map. The map is used as is, not copied.
+     *
+     * @param map the values, keyed by name; nested sections are nested maps
+     */
+    public MapSource(@NotNull Map<String, ?> map) {
         this.map = map;
     }
 
@@ -36,43 +42,43 @@ public final class MapSource implements ConfigSource {
     }
 
     @Override
-    public @Nullable String str(String path) {
+    public @Nullable String str(@NotNull String path) {
         final Object val = this.get(path);
         return val != null ? val.toString() : null;
     }
 
     @Override
-    public @Nullable Boolean bool(String path) {
+    public @Nullable Boolean bool(@NotNull String path) {
         final Object val = this.get(path);
         return val instanceof Boolean bool ? bool : null;
     }
 
     @Override
-    public @Nullable Integer integer(String path) {
+    public @Nullable Integer integer(@NotNull String path) {
         final Object val = this.get(path);
         return val instanceof Number numb ? numb.intValue() : null;
     }
 
     @Override
-    public @Nullable Long lng(String path) {
+    public @Nullable Long lng(@NotNull String path) {
         final Object val = this.get(path);
         return val instanceof Number numb ? numb.longValue() : null;
     }
 
     @Override
-    public @Nullable Double decimal(String path) {
+    public @Nullable Double decimal(@NotNull String path) {
         final Object val = this.get(path);
         return val instanceof Number numb ? numb.doubleValue() : null;
     }
 
     @Override
-    public @Nullable List<?> list(String path) {
+    public @Nullable List<?> list(@NotNull String path) {
         final Object val = this.get(path);
         return val instanceof List<?> list ? list : null;
     }
 
     @Override
-    public @Nullable Map<String, ?> map(String path) {
+    public @Nullable Map<String, ?> map(@NotNull String path) {
         final Object val = this.get(path);
         if (!(val instanceof Map<?, ?> m)) return null;
         @SuppressWarnings("unchecked") final Map<String, ?> typed = (Map<String, ?>) m;
@@ -80,7 +86,7 @@ public final class MapSource implements ConfigSource {
     }
 
     @Override
-    public @Nullable ConfigSource section(String path) {
+    public @Nullable ConfigSource section(@NotNull String path) {
         final Object val = this.get(path);
         if (!(val instanceof Map<?, ?> m)) return null;
         @SuppressWarnings("unchecked") final Map<String, ?> typed = (Map<String, ?>) m;
@@ -88,12 +94,12 @@ public final class MapSource implements ConfigSource {
     }
 
     @Override
-    public @Nullable Object raw(String path) {
+    public @Nullable Object raw(@NotNull String path) {
         return this.get(path);
     }
 
     @Override
-    public Set<String> keys(boolean deep) {
+    public @NotNull Set<String> keys(boolean deep) {
         if (!deep) return new LinkedHashSet<>(this.map.keySet());
         final Set<String> result = new LinkedHashSet<>();
         collectKeys(this.map, "", result);

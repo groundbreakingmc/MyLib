@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.vault.collections;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.OptionalInt;
@@ -31,7 +32,7 @@ public interface IntGroupMap extends GroupMap<Integer> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return the mapped primitive value, or the default
      */
-    int getInt(Player player);
+    int getInt(@NotNull Player player);
 
     /**
      * Returns the {@code int} value mapped to the player's primary group,
@@ -41,7 +42,7 @@ public interface IntGroupMap extends GroupMap<Integer> {
      * @param fallback the fallback primitive value
      * @return the mapped primitive value, or {@code fallback}
      */
-    int getIntOr(Player player, int fallback);
+    int getIntOr(@NotNull Player player, int fallback);
 
     /**
      * Returns the {@code int} value mapped to the player's primary group
@@ -50,7 +51,7 @@ public interface IntGroupMap extends GroupMap<Integer> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return an {@code OptionalInt} with the mapped value, or empty
      */
-    OptionalInt findInt(Player player);
+    @NotNull OptionalInt findInt(@NotNull Player player);
 
     /**
      * Returns the {@code int} value mapped to the player's primary group,
@@ -60,7 +61,7 @@ public interface IntGroupMap extends GroupMap<Integer> {
      * @return the mapped primitive value
      * @throws NullPointerException if no mapping exists for the player's group
      */
-    int requireInt(Player player);
+    int requireInt(@NotNull Player player);
 
     // --- Factory ---
 
@@ -71,7 +72,7 @@ public interface IntGroupMap extends GroupMap<Integer> {
      * @param defaultValue the fallback value when no group mapping is found
      * @return a new immutable {@code IntGroupMap}
      */
-    static IntGroupMap of(Map<String, Integer> groupValues, int defaultValue) {
+    static @NotNull IntGroupMap of(@NotNull Map<String, Integer> groupValues, int defaultValue) {
         return new IntGroupMapImpl(groupValues, defaultValue);
     }
 }

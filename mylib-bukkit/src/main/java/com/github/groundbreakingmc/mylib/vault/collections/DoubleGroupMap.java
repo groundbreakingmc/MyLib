@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.vault.collections;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.OptionalDouble;
@@ -29,7 +30,7 @@ public interface DoubleGroupMap extends GroupMap<Double> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return the mapped primitive value, or the default
      */
-    double getDouble(Player player);
+    double getDouble(@NotNull Player player);
 
     /**
      * Returns the {@code double} value mapped to the player's primary group,
@@ -39,7 +40,7 @@ public interface DoubleGroupMap extends GroupMap<Double> {
      * @param fallback the fallback primitive value
      * @return the mapped primitive value, or {@code fallback}
      */
-    double getDoubleOr(Player player, double fallback);
+    double getDoubleOr(@NotNull Player player, double fallback);
 
     /**
      * Returns the {@code double} value mapped to the player's primary group
@@ -48,7 +49,7 @@ public interface DoubleGroupMap extends GroupMap<Double> {
      * @param player the player whose group is looked up; must not be {@code null}
      * @return an {@code OptionalDouble} with the mapped value, or empty
      */
-    OptionalDouble findDouble(Player player);
+    @NotNull OptionalDouble findDouble(@NotNull Player player);
 
     /**
      * Returns the {@code double} value mapped to the player's primary group,
@@ -58,7 +59,7 @@ public interface DoubleGroupMap extends GroupMap<Double> {
      * @return the mapped primitive value
      * @throws NullPointerException if no mapping exists for the player's group
      */
-    double requireDouble(Player player);
+    double requireDouble(@NotNull Player player);
 
     // --- Factory ---
 
@@ -69,7 +70,7 @@ public interface DoubleGroupMap extends GroupMap<Double> {
      * @param defaultValue the fallback value when no group mapping is found
      * @return a new immutable {@code DoubleGroupMap}
      */
-    static DoubleGroupMap of(Map<String, Double> groupValues, double defaultValue) {
+    static @NotNull DoubleGroupMap of(@NotNull Map<String, Double> groupValues, double defaultValue) {
         return new DoubleGroupMapImpl(groupValues, defaultValue);
     }
 }

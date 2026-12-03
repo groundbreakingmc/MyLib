@@ -26,6 +26,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+/**
+ * Region lookups in WorldGuard.
+ */
 @SuppressWarnings("unused")
 @UtilityClass
 public final class WorldGuardUtils {

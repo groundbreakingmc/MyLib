@@ -1,6 +1,8 @@
 package com.github.groundbreakingmc.mylib.server.version;
 
 import org.bukkit.Bukkit;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Static utility for querying the current server version.
@@ -17,7 +19,7 @@ import org.bukkit.Bukkit;
  */
 public final class ServerVersionUtils {
 
-    private static volatile ServerVersion SERVER_VERSION;
+    private static volatile @Nullable ServerVersion SERVER_VERSION;
 
     private ServerVersionUtils() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
@@ -31,7 +33,7 @@ public final class ServerVersionUtils {
      * @return detected {@link ServerVersion}; never {@code null}
      * @since 1.0.0
      */
-    public static ServerVersion serverVersion() {
+    public static @NotNull ServerVersion serverVersion() {
         if (SERVER_VERSION == null) {
             synchronized (ServerVersionUtils.class) {
                 if (SERVER_VERSION == null) {
@@ -45,9 +47,10 @@ public final class ServerVersionUtils {
     /**
      * Returns the server version as a human-readable string (e.g. {@code "1.20.4"}).
      *
+     * @return the version string, {@code "unknown"} if the version was not detected
      * @since 1.0.0
      */
-    public static String versionString() {
+    public static @NotNull String versionString() {
         return serverVersion().versionString();
     }
 
@@ -55,57 +58,86 @@ public final class ServerVersionUtils {
      * Returns the NMS version string (e.g. {@code "v1_20_R3"}).
      * Primarily useful for pre-1.17 package path construction.
      *
+     * @return the NMS version string, {@code "UNKNOWN"} if the version was not detected
      * @since 1.0.0
      */
-    public static String nmsVersionString() {
+    public static @NotNull String nmsVersionString() {
         return serverVersion().nmsVersion();
     }
 
     // ── Version comparisons ───────────────────────────────────────────────────
 
     /**
+     * Checks whether the server version is strictly higher than {@code version}.
+     *
+     * @param version the version to compare with
+     * @return whether the server version is strictly higher than {@code version}
      * @since 1.0.0
      */
-    public static boolean isHigher(ServerVersion version) {
+    public static boolean isHigher(@NotNull ServerVersion version) {
         return serverVersion().isHigher(version);
     }
 
     /**
+     * Checks whether the server version is strictly lower than {@code version}.
+     *
+     * @param version the version to compare with
+     * @return whether the server version is strictly lower than {@code version}
      * @since 1.0.0
      */
-    public static boolean isLower(ServerVersion version) {
+    public static boolean isLower(@NotNull ServerVersion version) {
         return serverVersion().isLower(version);
     }
 
     /**
+     * Checks whether the server version is higher than or equal to {@code version}.
+     *
+     * @param version the version to compare with
+     * @return whether the server version is higher than or equal to {@code version}
      * @since 1.0.0
      */
-    public static boolean isHigherOrEqual(ServerVersion version) {
+    public static boolean isHigherOrEqual(@NotNull ServerVersion version) {
         return serverVersion().isHigherOrEqual(version);
     }
 
     /**
+     * Checks whether the server version is lower than or equal to {@code version}.
+     *
+     * @param version the version to compare with
+     * @return whether the server version is lower than or equal to {@code version}
      * @since 1.0.0
      */
-    public static boolean isLowerOrEqual(ServerVersion version) {
+    public static boolean isLowerOrEqual(@NotNull ServerVersion version) {
         return serverVersion().isLowerOrEqual(version);
     }
 
     /**
+     * Checks whether the server version is equal to {@code version}.
+     *
+     * @param version the version to compare with
+     * @return whether the server version is equal to {@code version}
      * @since 1.0.0
      */
-    public static boolean isEqual(ServerVersion version) {
+    public static boolean isEqual(@NotNull ServerVersion version) {
         return serverVersion() == version;
     }
 
     /**
+     * Checks whether the server version falls within [{@code min}, {@code max}] inclusive.
+     *
+     * @param min the lowest allowed version
+     * @param max the highest allowed version
+     * @return whether the server version is between {@code min} and {@code max}
      * @since 1.0.0
      */
-    public static boolean isInRange(ServerVersion min, ServerVersion max) {
+    public static boolean isInRange(@NotNull ServerVersion min, @NotNull ServerVersion max) {
         return serverVersion().isBetween(min, max);
     }
 
     /**
+     * Checks whether the server is a modern version (1.13+).
+     *
+     * @return whether the server version is 1.13 or higher
      * @since 1.0.0
      */
     public static boolean isModern() {
@@ -113,6 +145,9 @@ public final class ServerVersionUtils {
     }
 
     /**
+     * Checks whether the server is a legacy version (pre-1.13).
+     *
+     * @return whether the server version is lower than 1.13
      * @since 1.0.0
      */
     public static boolean isLegacy() {
@@ -124,6 +159,7 @@ public final class ServerVersionUtils {
     /**
      * Returns {@code true} if the server uses the modern command system (1.13+).
      *
+     * @return whether the modern command system is available
      * @since 1.0.0
      */
     public static boolean hasNewCommandSystem() {
@@ -133,6 +169,7 @@ public final class ServerVersionUtils {
     /**
      * Returns {@code true} if the server supports Paper's Adventure component API (1.16+).
      *
+     * @return whether Paper's Adventure component API is available
      * @since 1.0.0
      */
     public static boolean supportsPaperComponents() {
@@ -142,6 +179,7 @@ public final class ServerVersionUtils {
     /**
      * Returns {@code true} if the server uses the new world generation system (1.18+).
      *
+     * @return whether the new world generation is used
      * @since 1.0.0
      */
     public static boolean hasNewWorldGeneration() {
@@ -174,7 +212,7 @@ public final class ServerVersionUtils {
      * Extracts the NMS version string from the CraftBukkit package name
      * (e.g. {@code org.bukkit.craftbukkit.v1_20_R3}) and maps it to a
      * {@link ServerVersion}. Works on Spigot/CraftBukkit for all versions;
-     * on Paper 1.20.5+ the package no longer contains a version suffix,
+     * on Paper 1.20.5+ the package has no version suffix,
      * so this method falls through to the Bukkit-version fallback.
      */
     private static ServerVersion detectFromNmsPackage() {
@@ -186,9 +224,9 @@ public final class ServerVersionUtils {
                 // enum constant names use uppercase V: V1_20_R3
                 return ServerVersion.valueOf(nmsVersion.toUpperCase());
             }
-        } catch (IllegalArgumentException ignored) {
+        } catch (final IllegalArgumentException ignored) {
             // NMS package found but version not in enum → fall through
-        } catch (Throwable ignored) {
+        } catch (final Throwable ignored) {
             // Bukkit not available or unexpected structure → fall through
         }
         return ServerVersion.UNKNOWN;
@@ -242,7 +280,7 @@ public final class ServerVersionUtils {
                 case "26.2" -> ServerVersion.V26_R2;
                 default -> ServerVersion.UNKNOWN;
             };
-        } catch (Exception ignored) {
+        } catch (final Exception ignored) {
             return ServerVersion.UNKNOWN;
         }
     }

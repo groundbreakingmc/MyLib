@@ -1,6 +1,7 @@
 package com.github.groundbreakingmc.mylib.config;
 
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,5 +23,5 @@ public interface ConfigBackend {
      * @return the loaded values
      * @throws IOException if the file cannot be read or parsed; the message says what is wrong
      */
-    ConfigSource load(File file) throws IOException;
+    @NotNull ConfigSource load(@NotNull File file) throws IOException;
 }
