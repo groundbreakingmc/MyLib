@@ -34,11 +34,11 @@ public final class TimeFormatterUtil {
 
         final boolean lengthMoreThanZero = !formattedTime.isEmpty();
         if (hours > 0 || lengthMoreThanZero) {
-            formattedTime.append(hours).append(timeValues.minutes());
+            formattedTime.append(hours).append(timeValues.hours());
         }
 
         if (minutes > 0 || lengthMoreThanZero) {
-            formattedTime.append(minutes).append(timeValues.hours());
+            formattedTime.append(minutes).append(timeValues.minutes());
         }
 
         if (seconds > 0) {
