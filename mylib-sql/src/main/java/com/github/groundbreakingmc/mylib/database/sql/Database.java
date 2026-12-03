@@ -64,6 +64,7 @@ public class Database implements AutoCloseable {
      *
      * @param filePath the path of the database file
      * @return the database
+     * @throws IllegalStateException if the SQLite driver is missing
      */
     public static @NotNull Database sqlite(@NotNull String filePath) {
         return builder().sqlite(filePath).build();
@@ -74,6 +75,7 @@ public class Database implements AutoCloseable {
      *
      * @param file the database file
      * @return the database
+     * @throws IllegalStateException if the SQLite driver is missing
      */
     public static @NotNull Database sqlite(@NotNull File file) {
         return builder().sqlite(file).build();
@@ -87,6 +89,7 @@ public class Database implements AutoCloseable {
      * @param username the user
      * @param password the password
      * @return the database
+     * @throws IllegalStateException if the MySQL driver is missing
      */
     public static @NotNull Database mysql(@NotNull String host, @NotNull String database,
                                           @NotNull String username, @NotNull String password) {
@@ -101,6 +104,7 @@ public class Database implements AutoCloseable {
      * @param username the user
      * @param password the password
      * @return the database
+     * @throws IllegalStateException if the PostgreSQL driver is missing
      */
     public static @NotNull Database postgresql(@NotNull String host, @NotNull String database,
                                                @NotNull String username, @NotNull String password) {
@@ -806,7 +810,7 @@ public class Database implements AutoCloseable {
          * Creates the database.
          *
          * @return the database
-         * @throws IllegalStateException if no URL is set
+         * @throws IllegalStateException if no URL is set or the driver of the database type is missing
          * @throws RuntimeException      if HikariCP cannot start the pool
          */
         public @NotNull Database build() {
@@ -814,12 +818,27 @@ public class Database implements AutoCloseable {
                 throw new IllegalStateException(
                         "JDBC URL must be specified — use sqlite(), mysql(), postgresql(), etc.");
             }
+            if (this.jdbcUrl.startsWith(this.databaseType.jdbcScheme() + ":")) {
+                loadDriver(this.databaseType);
+            }
             final ConnectionProvider provider = this.usePooling
                     ? HikariConnectionProvider.create(this.jdbcUrl, this.username, this.password,
                     this.minIdle, this.maxPoolSize,
                     this.connectionTimeout, this.idleTimeout, this.maxLifetime)
                     : new SimpleConnectionProvider(this.jdbcUrl, this.username, this.password);
             return new Database(provider, this.databaseType);
+        }
+
+        /**
+         * Loads the driver class so that it registers itself: {@link java.sql.DriverManager}
+         * discovers only the drivers on the server's class path, not those in plugin libraries.
+         */
+        private static void loadDriver(@NotNull DatabaseType type) {
+            try {
+                Class.forName(type.driverClass());
+            } catch (final ClassNotFoundException e) {
+                throw new IllegalStateException("The " + type + " driver is missing: " + type.driverClass(), e);
+            }
         }
 
         private static String buildNetworkUrl(@NotNull String scheme, @NotNull String host, int port,

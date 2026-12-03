@@ -152,6 +152,21 @@ public enum DatabaseType {
         };
     }
 
+    /**
+     * Returns the class name of the JDBC driver for this type.
+     *
+     * @return the class name
+     */
+    public @NotNull String driverClass() {
+        return switch (this) {
+            case SQLITE -> "org.sqlite.JDBC";
+            case MYSQL -> "com.mysql.cj.jdbc.Driver";
+            case MARIADB -> "org.mariadb.jdbc.Driver";
+            case POSTGRESQL -> "org.postgresql.Driver";
+            case H2 -> "org.h2.Driver";
+        };
+    }
+
     // -------------------------------------------------------------------------
     // Default ports
     // -------------------------------------------------------------------------
