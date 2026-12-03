@@ -2,6 +2,7 @@ package com.github.groundbreakingmc.mylib.actions.services;
 
 import com.github.groundbreakingmc.mylib.actions.Action;
 import com.github.groundbreakingmc.mylib.actions.context.ActionContext;
+import com.github.groundbreakingmc.mylib.actions.exception.ActionParseException;
 import com.github.groundbreakingmc.mylib.actions.factories.ActionCreator;
 import com.github.groundbreakingmc.mylib.actions.impl.*;
 import com.github.groundbreakingmc.mylib.colorizer.ComponentColorizer;
@@ -15,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Central service for managing and creating actions from string representations.
@@ -28,11 +31,12 @@ import java.util.Map;
  * ActionService&lt;PlayerContext&gt; service = new ActionService&lt;&gt;();
  * service.registerDefaultActions(colorizer);
  *
- * Action action = service.fromString("message: Hello World");
- * if (action != null) {
- *     action.execute(context);
- * }
+ * Action action = service.parse("[message] Hello World");
+ * action.execute(context);
  * </pre>
+ * <p>
+ * A service made with {@link #ActionService(UnaryOperator)} writes the names of actions another
+ * way, such as {@code message: Hello World}.
  * <p>
  * The service supports:
  * <ul>
@@ -54,6 +58,48 @@ public class ActionService<C extends ActionContext> {
 
     /** The creators by their prefixes in lower case, so that a prefix has one creator. */
     private final Map<String, ActionCreator<C>> actions = new LinkedHashMap<>();
+    private final UnaryOperator<String> prefixStyle;
+
+    /**
+     * Creates a service whose actions are written with their names in brackets, as in
+     * {@code [message] Hello}.
+     */
+    public ActionService() {
+        this(name -> '[' + name + ']');
+    }
+
+    /**
+     * Creates a service that writes the names of its actions the way the plugin's configs do.
+     * The style is used by {@link #register(String, Function)}, {@link #byName(String)} and
+     * {@link #registerDefaultActions(ComponentColorizer)}.
+     * <p>
+     * Example, for {@code message: Hello}:
+     * <pre>
+     * new ActionService&lt;&gt;(name -&gt; name + ':');
+     * </pre>
+     *
+     * @param prefixStyle turns the name of an action, such as {@code message}, into its prefix
+     */
+    public ActionService(@NotNull UnaryOperator<String> prefixStyle) {
+        this.prefixStyle = prefixStyle;
+    }
+
+    /**
+     * Registers an action by its name, written in the style of this service.
+     * <p>
+     * Example:
+     * <pre>
+     * service.register("lightning", value -&gt; Action.of("lightning", value, context -&gt; strike(context)));
+     * </pre>
+     *
+     * @param name    the name of the action without brackets or other signs, such as {@code message}
+     * @param factory creates the action from the text after the prefix; what it throws for a
+     *                wrong value {@link #parse(String)} reports
+     * @return false if the name is taken
+     */
+    public boolean register(@NotNull String name, @NotNull Function<String, Action<C>> factory) {
+        return this.register(new ActionCreator<>(this.prefixStyle.apply(name), factory), false);
+    }
 
     /**
      * Registers a new action creator in the service.
@@ -120,6 +166,32 @@ public class ActionService<C extends ActionContext> {
     }
 
     /**
+     * Parses an action string, and tells what is wrong with a string that is no action.
+     * Unlike {@link #fromString(String)} it never returns null, and whatever the action
+     * throws while it reads its value comes out as one exception with a message for the
+     * server owner.
+     *
+     * @param action the action string to parse
+     * @return the created Action instance
+     * @throws ActionParseException if no prefix matches the string, or the action refuses its value
+     */
+    @NotNull
+    public Action<C> parse(@NotNull String action) {
+        final Action<C> parsed;
+        try {
+            parsed = this.fromString(action);
+        } catch (final RuntimeException ex) {
+            throw new ActionParseException("Wrong action '" + action + "': " + ex.getMessage(), ex);
+        }
+
+        if (parsed == null) {
+            throw new ActionParseException("Unknown action '" + action + "'", null);
+        }
+
+        return parsed;
+    }
+
+    /**
      * Parses a collection of action strings and returns a list of Action instances.
      * Strings that do not match any registered prefix are silently skipped.
      *
@@ -160,17 +232,31 @@ public class ActionService<C extends ActionContext> {
     }
 
     /**
+     * Retrieves a registered {@link ActionCreator} by the name of its action, written in the
+     * style of this service.
+     *
+     * @param name the name of the action, such as {@code message}
+     * @return the matching {@link ActionCreator}, or {@code null} if there is none
+     */
+    @Nullable
+    public ActionCreator<C> byName(@NotNull String name) {
+        return this.byPrefix(this.prefixStyle.apply(name));
+    }
+
+    /**
      * Registers default action creators for common action types.
      * <p>
-     * This method registers the following built-in actions:
+     * This method registers the following built-in actions, with their names written in the
+     * style of this service:
      * <ul>
-     *   <li><b>[message]</b> - Sends a message to the player</li>
-     *   <li><b>[broadcast]</b> - Broadcasts a message to all players</li>
-     *   <li><b>[player]</b> - Executes a command as the player</li>
-     *   <li><b>[console]</b> - Executes a command as console</li>
-     *   <li><b>[title]</b> - Shows a title to the player</li>
-     *   <li><b>[sound]</b> - Plays a sound to the player</li>
-     *   <li><b>[effect]</b> - Applies a potion effect to the player</li>
+     *   <li><b>message</b> - Sends a message to the player</li>
+     *   <li><b>broadcast</b> - Broadcasts a message to all players</li>
+     *   <li><b>actionbar</b> - Shows a text above the player's hotbar</li>
+     *   <li><b>player</b> - Executes a command as the player</li>
+     *   <li><b>console</b> - Executes a command as console</li>
+     *   <li><b>title</b> - Shows a title to the player</li>
+     *   <li><b>sound</b> - Plays a sound to the player</li>
+     *   <li><b>effect</b> - Applies a potion effect to the player</li>
      * </ul>
      * <p>
      * All existing actions will be overridden by default actions.
@@ -178,27 +264,17 @@ public class ActionService<C extends ActionContext> {
      * @param colorizer the colorizer to use for message and title actions
      */
     public void registerDefaultActions(@NotNull ComponentColorizer colorizer) {
-        this.register(new ActionCreator<>("[message]", action -> {
-            return new MessageAction<>(action, colorizer, false);
-        }), true);
+        this.registerDefault("message", action -> new MessageAction<>(action, colorizer, false));
+        this.registerDefault("broadcast", action -> new MessageAction<>(action, colorizer, true));
+        this.registerDefault("actionbar", action -> new ActionbarAction<>(action, colorizer));
+        this.registerDefault("player", action -> new CommandAction<>(action, false));
+        this.registerDefault("console", action -> new CommandAction<>(action, true));
+        this.registerDefault("title", action -> new TitleAction<>(action, colorizer));
+        this.registerDefault("sound", SoundAction::new);
+        this.registerDefault("effect", EffectAction::new);
+    }
 
-        this.register(new ActionCreator<>("[broadcast]", action -> {
-            return new MessageAction<>(action, colorizer, true);
-        }), true);
-
-        this.register(new ActionCreator<>("[player]", action -> {
-            return new CommandAction<>(action, false);
-        }), true);
-
-        this.register(new ActionCreator<>("[console]", action -> {
-            return new CommandAction<>(action, true);
-        }), true);
-
-        this.register(new ActionCreator<>("[title]", action -> {
-            return new TitleAction<>(action, colorizer);
-        }), true);
-
-        this.register(new ActionCreator<>("[sound]", SoundAction::new), true);
-        this.register(new ActionCreator<>("[effect]", EffectAction::new), true);
+    private void registerDefault(String name, Function<String, Action<C>> factory) {
+        this.register(new ActionCreator<>(this.prefixStyle.apply(name), factory), true);
     }
 }
