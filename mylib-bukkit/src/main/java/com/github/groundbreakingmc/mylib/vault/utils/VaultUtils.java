@@ -11,16 +11,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Vault's chat, economy and permission providers from the services manager. A provider is kept
- * after the first lookup that finds it.
+ * Vault's chat, economy and permission providers from the services manager.
  */
 @UtilityClass
 @SuppressWarnings("unused")
 public final class VaultUtils {
-
-    private static @Nullable Chat chat;
-    private static @Nullable Economy economy;
-    private static @Nullable Permission permission;
 
     /**
      * Returns the Vault chat provider from the server's services manager.
@@ -38,11 +33,7 @@ public final class VaultUtils {
      * @return the provider, or {@code null} if no plugin provides it
      */
     public static @Nullable Chat getChatProvider(@NotNull ServicesManager servicesManager) {
-        if (chat != null) {
-            return chat;
-        }
-
-        return (chat = BukkitProviderUtils.getProvider(servicesManager, Chat.class));
+        return BukkitProviderUtils.getProvider(servicesManager, Chat.class);
     }
 
     /**
@@ -61,11 +52,7 @@ public final class VaultUtils {
      * @return the provider, or {@code null} if no plugin provides it
      */
     public static @Nullable Economy getEconomyProvider(@NotNull ServicesManager servicesManager) {
-        if (economy != null) {
-            return economy;
-        }
-
-        return (economy = BukkitProviderUtils.getProvider(servicesManager, Economy.class));
+        return BukkitProviderUtils.getProvider(servicesManager, Economy.class);
     }
 
     /**
@@ -84,10 +71,6 @@ public final class VaultUtils {
      * @return the provider, or {@code null} if no plugin provides it
      */
     public static @Nullable Permission getPermissionProvider(@NotNull ServicesManager servicesManager) {
-        if (permission != null) {
-            return permission;
-        }
-
-        return (permission = BukkitProviderUtils.getProvider(servicesManager, Permission.class));
+        return BukkitProviderUtils.getProvider(servicesManager, Permission.class);
     }
 }
