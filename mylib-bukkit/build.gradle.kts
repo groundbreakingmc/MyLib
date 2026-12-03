@@ -32,7 +32,6 @@ dependencies {
     }
 
     // Mojang
-    compileOnly(libs.authlib)
 
     // Utilities
     compileOnly(libs.caffeine)
