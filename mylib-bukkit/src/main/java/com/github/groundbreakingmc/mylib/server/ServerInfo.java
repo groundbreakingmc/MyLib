@@ -1,7 +1,10 @@
 package com.github.groundbreakingmc.mylib.server;
 
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
 
 /**
  * Provides information about the current server implementation.
@@ -71,6 +74,16 @@ public final class ServerInfo {
         return serverType().isProxy();
     }
 
+    /**
+     * Checks whether this server is set up to run behind a BungeeCord or Velocity proxy, as
+     * {@code spigot.yml} and Paper's configs in the server folder say. Read once and cached.
+     *
+     * @return {@code true} if proxy support is turned on
+     */
+    public static boolean isBehindProxy() {
+        return ProxySupport.ENABLED;
+    }
+
     // ── Detection ─────────────────────────────────────────────────────────────
 
     private static ServerType detect() {
@@ -104,6 +117,17 @@ public final class ServerInfo {
             return true;
         } catch (final ClassNotFoundException | LinkageError ignored) {
             return false;
+        }
+    }
+
+    private static final class ProxySupport {
+        private static final boolean ENABLED = isEnabled("spigot.yml", "settings.bungeecord")
+                || isEnabled("config/paper-global.yml", "proxies.velocity.enabled")
+                || isEnabled("paper.yml", "settings.velocity-support.enabled");
+
+        private static boolean isEnabled(String file, String path) {
+            final File config = new File(file);
+            return config.isFile() && YamlConfiguration.loadConfiguration(config).getBoolean(path);
         }
     }
 
