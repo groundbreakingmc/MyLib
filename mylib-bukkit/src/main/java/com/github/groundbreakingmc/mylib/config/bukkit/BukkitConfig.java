@@ -4,10 +4,12 @@ import com.github.groundbreakingmc.mylib.config.Config;
 import com.github.groundbreakingmc.mylib.config.ConfigLocation;
 import com.github.groundbreakingmc.mylib.config.ConfigSerializer;
 import com.github.groundbreakingmc.mylib.config.SerializerRegistry;
+import com.github.groundbreakingmc.mylib.config.exception.ConfigException;
 import com.github.groundbreakingmc.mylib.config.exception.ConfigMissingPathException;
 import com.github.groundbreakingmc.mylib.config.exception.SerializerNotFoundException;
 import com.github.groundbreakingmc.mylib.config.serializer.bukkit.*;
 import com.github.groundbreakingmc.mylib.config.source.ConfigSource;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -138,6 +140,51 @@ public final class BukkitConfig extends Config {
     public @Nullable List<Material> materialListOr(@NotNull String path, @Nullable List<Material> def) {
         final List<Material> value = this.materialList(path);
         return value != null ? value : def;
+    }
+
+    /**
+     * Reads the name of a material that can be an item, such as {@code diamond}.
+     *
+     * @param path where the name is
+     * @param def  the item if the path is missing
+     * @return the item, or {@code def}
+     * @throws ConfigException if the value is not an item
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Material itemOr(@NotNull String path, @Nullable Material def) {
+        final Object raw = this.source.raw(path);
+        if (raw == null) return def;
+        final Material material = Material.matchMaterial(raw.toString().strip());
+        if (material == null || !material.isItem()) throw this.error(path, "must be an item, got '" + raw + "'");
+        return material;
+    }
+
+    // ── Color ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Reads a color written as {@code #rrggbb} or {@code r, g, b}.
+     *
+     * @param path where the color is
+     * @param def  the color if the path is missing
+     * @return the color, or {@code def}
+     * @throws ConfigException if the value is not a color
+     */
+    @Contract("_, !null -> !null")
+    public @Nullable Color colorOr(@NotNull String path, @Nullable Color def) {
+        final Object raw = this.source.raw(path);
+        if (raw == null) return def;
+        final String text = raw.toString().strip();
+        try {
+            if (text.startsWith("#") && text.length() == 7) return Color.fromRGB(Integer.parseInt(text.substring(1), 16));
+            final String[] parts = text.split(",");
+            if (parts.length == 3) {
+                return Color.fromRGB(Integer.parseInt(parts[0].strip()), Integer.parseInt(parts[1].strip()),
+                        Integer.parseInt(parts[2].strip()));
+            }
+        } catch (final IllegalArgumentException notAColor) {
+            // Not a number, or a part outside 0-255: reported below.
+        }
+        throw this.error(path, "must be a color as 'r, g, b' or '#rrggbb', got '" + text + "'");
     }
 
     // ── Sound ─────────────────────────────────────────────────────────────────
