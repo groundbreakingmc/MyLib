@@ -74,25 +74,20 @@ public enum DatabaseType {
      * @return {@code true} if there is a native upsert
      */
     public boolean supportsNativeUpsert() {
-        return switch (this) {
-            case MYSQL, MARIADB, POSTGRESQL, H2 -> true;
-            case SQLITE -> true; // INSERT OR REPLACE / INSERT OR UPDATE
-        };
+        return true;
     }
 
     /**
      * Returns the upsert keyword / phrase that follows the VALUES clause.
      *
-     * @param targetColumns conflict-target for PostgreSQL / H2 (e.g. {@code "(id)"}),
+     * @param targetColumns conflict-target for SQLite, PostgreSQL and H2 (e.g. {@code "(id)"}),
      *                      ignored for MySQL / MariaDB.
      * @return the clause
      */
     public @NotNull String upsertClause(@NotNull String targetColumns) {
         return switch (this) {
             case MYSQL, MARIADB -> " ON DUPLICATE KEY UPDATE ";
-            case POSTGRESQL, H2 -> " ON CONFLICT " + targetColumns + " DO UPDATE SET ";
-            case SQLITE -> throw new UnsupportedOperationException(
-                    "SQLite uses INSERT OR REPLACE — use insertOrReplacePrefix() instead.");
+            case SQLITE, POSTGRESQL, H2 -> " ON CONFLICT " + targetColumns + " DO UPDATE SET ";
         };
     }
 

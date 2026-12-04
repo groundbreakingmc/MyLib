@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  *       <td>{@code INSERT OR REPLACE INTO …}</td>
  *       <td colspan="2">throws {@link UnsupportedOperationException}</td></tr>
  *   <tr><td>{@code upsert(conflictCols, updateCols)}</td>
- *       <td>{@code INSERT OR REPLACE INTO …}</td>
+ *       <td>{@code … ON CONFLICT (pk) DO UPDATE SET col=EXCLUDED.col}</td>
  *       <td>{@code … ON DUPLICATE KEY UPDATE col=VALUES(col)}</td>
  *       <td>{@code … ON CONFLICT (pk) DO UPDATE SET col=EXCLUDED.col}</td></tr>
  * </table>
@@ -111,12 +111,10 @@ public class InsertBuilder {
          * <ul>
          *   <li><b>MySQL / MariaDB</b>: {@code ON DUPLICATE KEY UPDATE col=VALUES(col), …};
          *       {@code conflictTarget} is ignored.</li>
-         *   <li><b>SQLite</b>: {@code INSERT OR REPLACE INTO …}; {@code conflictTarget} and
-         *       {@code updateColumns} are ignored.</li>
-         *   <li><b>PostgreSQL / H2</b>: {@code ON CONFLICT (conflictTarget) DO UPDATE SET col=EXCLUDED.col, …}</li>
+         *   <li><b>SQLite, PostgreSQL / H2</b>: {@code ON CONFLICT (conflictTarget) DO UPDATE SET col=EXCLUDED.col, …}</li>
          * </ul>
          *
-         * @param conflictTarget the primary key or unique columns; required for PostgreSQL and H2
+         * @param conflictTarget the primary key or unique columns; required except for MySQL and MariaDB
          * @param updateColumns  the columns to overwrite when the row already exists
          * @return the final step
          */
@@ -254,9 +252,6 @@ public class InsertBuilder {
 
         private String buildUpsertQuery(DatabaseType dialect, String columnList, String valClause) {
             return switch (dialect) {
-                // SQLite replaces the whole row on conflict — simplest and fully correct
-                // for tables without auto-increment PKs in the update set.
-                case SQLITE -> "INSERT OR REPLACE INTO " + this.table + " (" + columnList + ") VALUES " + valClause;
                 case MYSQL, MARIADB -> {
                     final String updates = Arrays.stream(this.updateColumns)
                             .map(col -> col + "=VALUES(" + col + ")")
@@ -265,7 +260,7 @@ public class InsertBuilder {
                             + " (" + columnList + ") VALUES " + valClause
                             + " ON DUPLICATE KEY UPDATE " + updates;
                 }
-                case POSTGRESQL, H2 -> {
+                case SQLITE, POSTGRESQL, H2 -> {
                     if (this.conflictTarget.length == 0) {
                         throw new IllegalStateException(
                                 "conflictTarget must not be empty for " + dialect + " UPSERT.");
