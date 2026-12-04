@@ -7,6 +7,8 @@ description = "The SQL database layer of MyLib, without Bukkit"
 dependencies {
     // Not bundled: the plugin that uses MyLib provides it, for example through plugin.yml libraries.
     compileOnly(libs.hikaricp)
+    // Only DatabaseSettings reads a config, and its caller has mylib-config.
+    compileOnly(project(":mylib-config"))
 
     // Annotations
     compileOnly(libs.lombok)
