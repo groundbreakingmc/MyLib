@@ -182,9 +182,10 @@ public class Database implements AutoCloseable {
                 final int[] results = stmt.executeBatch();
                 conn.commit();
                 return results;
-            } catch (final SQLException ex) {
+            } catch (final Throwable th) {
+                // Whatever was thrown: switching auto-commit back on below writes the rows that are not rolled back.
                 conn.rollback();
-                throw ex;
+                throw th;
             } finally {
                 conn.setAutoCommit(true);
             }
@@ -327,9 +328,10 @@ public class Database implements AutoCloseable {
             try {
                 callback.execute(conn);
                 conn.commit();
-            } catch (final Exception ex) {
+            } catch (final Throwable th) {
+                // An Error too: switching auto-commit back on below writes the statements that are not rolled back.
                 conn.rollback();
-                throw ex;
+                throw th;
             } finally {
                 conn.setAutoCommit(true);
             }
