@@ -20,9 +20,13 @@ import java.util.logging.Logger;
  * Talks to a database on one thread of its own, so that callers never wait for it. Writes and
  * reads run in the order they were asked for, and a read sees the writes asked for before it.
  *
+ * <p>Updates that belong together, such as a new clan and its first member, go into one
+ * {@linkplain #transaction(Update...) transaction}: a crash or an error never leaves a part of them
+ * in the database.
+ *
  * <p>Rows that come often, such as log entries, can be {@linkplain #batch(String, Object...) batched}:
  * they are collected and written together at a fixed interval, after the writes asked for before
- * that moment.
+ * that moment. A read writes the waiting rows first, so it sees them too.
  */
 public final class DatabaseWriter {
 
@@ -58,15 +62,41 @@ public final class DatabaseWriter {
      *
      * @param query      the statement
      * @param parameters its parameters
+     * @return completes when the update is written, fails with the exception if it is not; a caller
+     * that does not need to know may ignore it
      */
-    public void write(@NotNull String query, @NotNull Object... parameters) {
+    public @NotNull CompletableFuture<Void> write(@NotNull String query, @NotNull Object... parameters) {
+        return this.run(query, () -> this.database.executeUpdate(query, parameters));
+    }
+
+    /**
+     * Runs several updates on the writer thread in one transaction: either all of them are written
+     * or, if one fails, none. A failure is logged.
+     *
+     * @param updates the updates, in the order to run them
+     * @return completes when the updates are written, fails with the exception if they are not; a
+     * caller that does not need to know may ignore it
+     */
+    public @NotNull CompletableFuture<Void> transaction(@NotNull Update... updates) {
+        return this.run(updates[0].query(), () -> this.database.transaction(connection -> {
+            for (final Update update : updates) {
+                this.database.executeUpdate(connection, update.query(), update.parameters());
+            }
+        }));
+    }
+
+    private @NotNull CompletableFuture<Void> run(@NotNull String query, @NotNull Write write) {
+        final CompletableFuture<Void> result = new CompletableFuture<>();
         this.executor.execute(() -> {
             try {
-                this.database.executeUpdate(query, parameters);
-            } catch (final SQLException e) {
+                write.run();
+                result.complete(null);
+            } catch (final SQLException | RuntimeException e) {
                 this.logger.log(Level.SEVERE, "Failed to write to the database: " + query, e);
+                result.completeExceptionally(e);
             }
         });
+        return result;
     }
 
     /**
@@ -82,7 +112,7 @@ public final class DatabaseWriter {
     }
 
     /**
-     * Runs a read on the writer thread.
+     * Runs a read on the writer thread, after the batched rows that are still waiting.
      *
      * @param read what to read
      * @param <T>  the result type
@@ -91,6 +121,7 @@ public final class DatabaseWriter {
     public <T> @NotNull CompletableFuture<T> read(@NotNull Read<T> read) {
         final CompletableFuture<T> result = new CompletableFuture<>();
         this.executor.execute(() -> {
+            this.flushBatches();
             try {
                 result.complete(read.run(this.database));
             } catch (final SQLException | RuntimeException e) {
@@ -133,6 +164,21 @@ public final class DatabaseWriter {
                 this.logger.log(Level.SEVERE, "Failed to write " + batch.getValue().size() + " rows: " + batch.getKey(), e);
             }
         }
+    }
+
+    /**
+     * One update of a {@linkplain #transaction(Update...) transaction}.
+     *
+     * @param query      the statement
+     * @param parameters its parameters
+     */
+    public record Update(@NotNull String query, @NotNull Object... parameters) {
+    }
+
+    @FunctionalInterface
+    private interface Write {
+
+        void run() throws SQLException;
     }
 
     /**
