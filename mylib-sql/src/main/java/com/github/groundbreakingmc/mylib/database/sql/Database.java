@@ -143,8 +143,9 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Runs an INSERT, UPDATE or DELETE statement on a connection and commits it. The statement is
-     * rolled back if it fails.
+     * Runs an INSERT, UPDATE or DELETE statement on a connection. On a connection of its own the
+     * statement is committed at once. Inside {@link #transaction(TransactionCallback)} it is a part of
+     * the transaction: it is committed or rolled back together with the other statements.
      *
      * @param connection the connection
      * @param query      the SQL, with {@code ?} for each parameter
@@ -154,17 +155,9 @@ public class Database implements AutoCloseable {
      */
     public int executeUpdate(@NotNull Connection connection, @NotNull String query,
                              @NotNull Object... params) throws SQLException {
-        connection.setAutoCommit(false);
         try (final PreparedStatement stmt = connection.prepareStatement(query)) {
             this.setParameters(stmt, params);
-            final int affected = stmt.executeUpdate();
-            connection.commit();
-            return affected;
-        } catch (final SQLException ex) {
-            connection.rollback();
-            throw ex;
-        } finally {
-            connection.setAutoCommit(true);
+            return stmt.executeUpdate();
         }
     }
 
@@ -318,8 +311,12 @@ public class Database implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
-     * Runs statements in one transaction. If the callback throws, the transaction is rolled back and
-     * the exception is thrown on.
+     * Runs statements in one transaction: either all of them are written or none. If the callback
+     * throws, the transaction is rolled back and the exception is thrown on.
+     *
+     * <p>The callback passes its connection to the methods that take one, such as
+     * {@link #executeUpdate(Connection, String, Object...)}. The methods without a connection open
+     * their own and stay outside the transaction.
      *
      * @param callback runs the statements on the given connection
      * @throws SQLException if a statement or the commit fails
