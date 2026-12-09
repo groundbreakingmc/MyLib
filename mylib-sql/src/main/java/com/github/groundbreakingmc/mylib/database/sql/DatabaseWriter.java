@@ -91,9 +91,10 @@ public final class DatabaseWriter {
             try {
                 write.run();
                 result.complete(null);
-            } catch (final SQLException | RuntimeException e) {
-                this.logger.log(Level.SEVERE, "Failed to write to the database: " + query, e);
-                result.completeExceptionally(e);
+            } catch (final Throwable th) {
+                // An Error too: the executor would keep it to itself, and the caller would wait forever.
+                this.logger.log(Level.SEVERE, "Failed to write to the database: " + query, th);
+                result.completeExceptionally(th);
             }
         });
         return result;
@@ -116,16 +117,16 @@ public final class DatabaseWriter {
      *
      * @param read what to read
      * @param <T>  the result type
-     * @return the result, or a future failed with the {@link SQLException}
+     * @return the result, or a future failed with what the read threw
      */
     public <T> @NotNull CompletableFuture<T> read(@NotNull Read<T> read) {
         final CompletableFuture<T> result = new CompletableFuture<>();
         this.executor.execute(() -> {
-            this.flushBatches();
             try {
+                this.flushBatches();
                 result.complete(read.run(this.database));
-            } catch (final SQLException | RuntimeException e) {
-                result.completeExceptionally(e);
+            } catch (final Throwable th) {
+                result.completeExceptionally(th);
             }
         });
         return result;
@@ -160,8 +161,9 @@ public final class DatabaseWriter {
         for (final Map.Entry<String, List<Object[]>> batch : pending.entrySet()) {
             try {
                 this.database.executeBatch(batch.getKey(), batch.getValue());
-            } catch (final SQLException e) {
-                this.logger.log(Level.SEVERE, "Failed to write " + batch.getValue().size() + " rows: " + batch.getKey(), e);
+            } catch (final Throwable th) {
+                // Whatever was thrown: let out of here, it would lose the other batches and end the flushing for good.
+                this.logger.log(Level.SEVERE, "Failed to write " + batch.getValue().size() + " rows: " + batch.getKey(), th);
             }
         }
     }
