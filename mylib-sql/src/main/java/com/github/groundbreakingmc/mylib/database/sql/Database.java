@@ -10,6 +10,7 @@ import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 /**
  * Advanced database wrapper with HikariCP connection pooling and a fluent query-builder API.
@@ -783,8 +784,8 @@ public class Database implements AutoCloseable {
         }
 
         /**
-         * Turns connection pooling off: every {@link Database#connection()} opens a new connection through
-         * {@link java.sql.DriverManager}.
+         * Turns connection pooling off: every {@link Database#connection()} opens a new connection straight
+         * from the driver of the database type.
          *
          * @return this builder
          */
@@ -817,26 +818,29 @@ public class Database implements AutoCloseable {
                 throw new IllegalStateException(
                         "JDBC URL must be specified — use sqlite(), mysql(), postgresql(), etc.");
             }
-            if (this.jdbcUrl.startsWith(this.databaseType.jdbcScheme() + ":")) {
-                loadDriver(this.databaseType);
-            }
+            final Driver driver = this.jdbcUrl.startsWith(this.databaseType.jdbcScheme() + ":")
+                    ? loadDriver(this.databaseType)
+                    : null;
             final ConnectionProvider provider = this.usePooling
                     ? HikariConnectionProvider.create(this.jdbcUrl, this.username, this.password,
                     this.minIdle, this.maxPoolSize,
                     this.connectionTimeout, this.idleTimeout, this.maxLifetime)
-                    : new SimpleConnectionProvider(this.jdbcUrl, this.username, this.password);
+                    : new SimpleConnectionProvider(driver, this.jdbcUrl, this.username, this.password);
             return new Database(provider, this.databaseType);
         }
 
         /**
-         * Loads the driver class so that it registers itself: {@link java.sql.DriverManager}
-         * discovers only the drivers on the server's class path, not those in plugin libraries.
+         * Loads the driver of a database type. Loading its class also registers it for HikariCP:
+         * {@link java.sql.DriverManager} discovers only the drivers on the server's class path, not
+         * those in plugin libraries.
          */
-        private static void loadDriver(@NotNull DatabaseType type) {
+        private static @NotNull Driver loadDriver(@NotNull DatabaseType type) {
             try {
-                Class.forName(type.driverClass());
+                return (Driver) Class.forName(type.driverClass()).getDeclaredConstructor().newInstance();
             } catch (final ClassNotFoundException e) {
                 throw new IllegalStateException("The " + type + " driver is missing: " + type.driverClass(), e);
+            } catch (final ReflectiveOperationException | ClassCastException e) {
+                throw new IllegalStateException("The " + type + " driver cannot be created: " + type.driverClass(), e);
             }
         }
 
@@ -864,9 +868,14 @@ public class Database implements AutoCloseable {
     }
 
     /**
-     * Simple JDBC connection provider without pooling
+     * Opens a new connection each time, without pooling.
+     *
+     * <p>The driver of the database type is asked directly. {@link DriverManager} is used only for a URL
+     * of another scheme: on its first call it loads every driver on the server's class path, and on Paper
+     * that includes MySQL Connector/J, which starts a cleanup thread of its own.
      */
     private record SimpleConnectionProvider(
+            @Nullable Driver driver,
             String jdbcUrl,
             String username,
             String password
@@ -874,9 +883,20 @@ public class Database implements AutoCloseable {
 
         @Override
         public Connection connection() throws SQLException {
-            return (this.username != null)
-                    ? DriverManager.getConnection(this.jdbcUrl, this.username, this.password)
-                    : DriverManager.getConnection(this.jdbcUrl);
+            if (this.driver == null) {
+                return (this.username != null)
+                        ? DriverManager.getConnection(this.jdbcUrl, this.username, this.password)
+                        : DriverManager.getConnection(this.jdbcUrl);
+            }
+            final Properties properties = new Properties();
+            if (this.username != null) properties.setProperty("user", this.username);
+            if (this.password != null) properties.setProperty("password", this.password);
+            final Connection connection = this.driver.connect(this.jdbcUrl, properties);
+            if (connection == null) {
+                throw new SQLException("The driver " + this.driver.getClass().getName()
+                        + " does not accept the URL " + this.jdbcUrl);
+            }
+            return connection;
         }
 
         @Override
